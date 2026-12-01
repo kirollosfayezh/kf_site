@@ -14,10 +14,11 @@ const DISMISS_KEY = "kf-promo-seen";
 
 /**
  * Pages where an offer popup would get in the way of something the visitor
- * is already doing: reading their own quote, booking a call, or the ad
- * landing page, which is itself the offer.
+ * is already doing: reading their own quote, booking a call, the ad landing
+ * page, which is itself the offer — or the contact page, where the popup's
+ * own button leads and where it could only cover the form.
  */
-const QUIET_ROUTES = [/^\/q(\/|$)/, /^\/book$/, /^\/campaign$/];
+const QUIET_ROUTES = [/^\/q(\/|$)/, /^\/book$/, /^\/campaign$/, /^\/contact$/];
 
 /**
  * The offer popup, driven entirely from the dashboard's Offers screen.
@@ -95,8 +96,21 @@ export function PromoDialog() {
     return () => events.forEach((e) => window.removeEventListener(e, on));
   }, []);
 
+  // Someone who has started a form is already doing what the offer asks for.
+  // Found while testing the call-back form: the first tap into its phone field
+  // counted as "using the page", and the offer opened over the number being
+  // typed. Once a field has had focus, the offer stays away for this visit.
+  const [inForm, setInForm] = useState(false);
   useEffect(() => {
-    if (!promo || dismissed.includes(promo.id) || quiet || consentPending || !engaged) return;
+    const on = (e: FocusEvent) => {
+      if (e.target instanceof Element && e.target.closest("input, textarea, select")) setInForm(true);
+    };
+    document.addEventListener("focusin", on);
+    return () => document.removeEventListener("focusin", on);
+  }, []);
+
+  useEffect(() => {
+    if (!promo || dismissed.includes(promo.id) || quiet || consentPending || !engaged || inForm) return;
 
     // Measured from when the page loaded, not from when the offer arrived —
     // otherwise the fetch time is added to the delay, and a slow connection
@@ -109,7 +123,7 @@ export function PromoDialog() {
 
     const id = window.setTimeout(() => setOpen(true), remaining);
     return () => window.clearTimeout(id);
-  }, [promo, dismissed, quiet, consentPending, engaged]);
+  }, [promo, dismissed, quiet, consentPending, engaged, inForm]);
 
   // Navigating onto a quiet route closes an offer that is already up.
   useEffect(() => {

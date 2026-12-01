@@ -13,6 +13,7 @@ import { trackConversion } from "../lib/conversions";
 import { submitLead } from "../services/leads";
 import { defaultCountry, guessCountry, readPhone, rememberCountry } from "../lib/phone";
 import { PhoneField } from "../components/PhoneField";
+import { CallbackForm } from "../components/CallbackForm";
 import { BUDGET_BANDS, budgetLabel } from "./home/gulf";
 import { ApiError } from "../services/http";
 import s from "../styles/sections.module.css";
@@ -77,9 +78,11 @@ export function Contact() {
     e.preventDefault();
     const nextErrors: Partial<Record<keyof FormState, boolean>> = {};
     if (!form.name.trim()) nextErrors.name = true;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) nextErrors.email = true;
+    // One way to answer is enough: an email, or a number we can call. A
+    // typed email still has to look like one, and a typed number be real.
+    const hasEmail = form.email.trim() !== "";
+    if (hasEmail ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) : !phoneState.valid) nextErrors.email = true;
     if (!form.message.trim()) nextErrors.message = true;
-    // The phone stays optional; one that is typed has to be a real number.
     if (form.phone.trim() && !phoneState.valid) nextErrors.phone = true;
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
@@ -93,7 +96,7 @@ export function Contact() {
       await submitLead({
         source: "contact",
         name: form.name,
-        email: form.email,
+        email: form.email.trim() || undefined,
         // E.164, so the CRM files the number under its country.
         phone: phoneState.e164 ?? (form.phone.trim() || undefined),
         company: form.company || undefined,
@@ -124,6 +127,10 @@ export function Contact() {
             </nav>
             <h1 className={s.pageTitle}>{t("Tell us about your project.")}</h1>
             <p className={s.pageLede}>{t("Share a few details and we'll get back to you with next steps — usually within one business day (Sunday–Thursday, Cairo time). Prefer to talk now? Reach us directly.")}</p>
+
+            {/* First on the page: the offer popup and most "Get a quote"
+                buttons lead here, and a number is all most visitors leave. */}
+            <CallbackForm track="contact.callback" />
 
             <div className={c.contactCards}>
               <a href={waLink} target="_blank" rel="noopener noreferrer" className={c.contactCard} data-track="contact.whatsapp">
@@ -215,7 +222,7 @@ export function Contact() {
                     />
                   </label>
                   <label className={c.field}>
-                    <span className={c.fieldLabel}>{t("Email *")}</span>
+                    <span className={c.fieldLabel}>{t("Email")}</span>
                     <input
                       name="email"
                       type="email"
@@ -225,7 +232,9 @@ export function Contact() {
                       placeholder="you@company.com"
                       className={`${c.input} ${errors.email ? c.inputInvalid : ""}`}
                     />
-                    {errors.email && <span className={c.errorText}>{t("Enter a valid email.")}</span>}
+                    {errors.email && (
+                      <span className={c.errorText}>{t(form.email.trim() ? "Enter a valid email." : "Enter an email or a phone number.")}</span>
+                    )}
                   </label>
                   {/* The booking page's phone control: the country is guessed,
                       and the number is checked against its numbering plan. */}
@@ -233,6 +242,8 @@ export function Contact() {
                     <PhoneField
                       id="kf-contact-phone"
                       size="lg"
+                      required={false}
+                      hint="An email or a number is enough. With a number, we reply on WhatsApp."
                       value={form.phone}
                       country={country}
                       state={phoneState}

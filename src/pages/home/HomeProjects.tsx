@@ -6,6 +6,8 @@ import { Reveal } from "../../components/Reveal";
 import { Img } from "../../components/Img";
 import { galleryImages } from "../../components/ProjectGallery";
 import { SHOWREEL } from "./data";
+import { HomeCorridor } from "./HomeCorridor";
+import c from "./HomeCorridor.module.css";
 import s from "../../styles/sections.module.css";
 import h from "../Home.module.css";
 import type { ContentItem } from "../../services/api-types";
@@ -36,16 +38,18 @@ export function HomeProjects({ projects }: { projects: ContentItem[] | null }) {
       : FALLBACK_PROJECTS.map((f) => ({ key: f.key, slug: undefined as string | undefined, tag: f.tag ?? "", title: t(f.title), desc: t(f.desc), image: f.img }));
   return (
     <section className={s.section} id="work">
-      <Reveal className={s.head}>
-        <div className={s.headText}>
+      {/* The same heading and link as before — same text, same h2 — now on a
+          stage of our own project screens. The cards below are unchanged. */}
+      <Reveal>
+        <HomeCorridor>
           <span className="kf-label">{t("Selected work")}</span>
           <h2 className={s.h2}>{t("From ideas to real products.")}</h2>
-        </div>
-        <Link to="/projects" className={s.viewAll} data-track="home.projects.view-all">
-          {t("View all projects")} <span className="kf-arrow" aria-hidden="true">&rarr;</span>
-        </Link>
+          <Link to="/projects" className={s.viewAll} data-track="home.projects.view-all">
+            {t("View all projects")} <span className="kf-arrow" aria-hidden="true">&rarr;</span>
+          </Link>
+        </HomeCorridor>
       </Reveal>
-      <div className={h.workGrid}>
+      <div className={`${h.workGrid} ${c.cardsAfter}`}>
         {items.map((item, i) => (
           <Reveal key={item.key} as={Link} to={item.slug ? `/projects/${item.slug}` : "/projects"} className={h.workCard} style={{ animationDelay: `${(i % 2) * 90}ms` }}>
             <span className={h.browser}>

@@ -1,0 +1,185 @@
+/*
+ * Home "Industries": the industry cards on a turning helix that unrolls into
+ * a grid. Sizes and helix geometry are set from the script (from the stage's
+ * size); the values here are only the first frame's.
+ *
+ * The stage's height is fixed per breakpoint, never measured, so nothing
+ * below it moves. Three columns (two rows) where IndustryHelix's THREE_COLS
+ * query matches, two columns (three rows) elsewhere.
+ */
+.stage {
+  --w: 230px;
+  --h: 190px;
+  --radius: 230px;
+  --rise: 41px;
+  --skew: 10deg;
+  --k: .8;
+  position: relative;
+  height: 600px;
+  min-width: 0;
+  /* The ribbon's front swings wider than the column: clip it sideways only. */
+  overflow-x: clip;
+  overflow-y: visible;
+}
+@media (min-width: 1101px), (min-width: 640px) and (max-width: 960px) {
+  .stage { height: 440px; }
+}
+
+/* A point at the ribbon's centre that decides when it opens. */
+.mid { position: absolute; left: 0; top: 50%; width: 1px; height: 1px; pointer-events: none; }
+
+.view {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 45%;
+  pointer-events: none;
+}
+
+/* A 0×0 point in the middle of the stage that everything turns round. */
+.fit,
+.tilt,
+.spin,
+.slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+}
+.fit { left: 50%; top: 50%; transform: scale(var(--k)); }
+/* The helix leans so it reads as a ribbon, not a drum. */
+.tilt { transform: rotateZ(-12deg) rotateX(-8deg); }
+
+/* No animation (and no compositor layer) until the section is near. */
+.stage[data-near] .spin { animation: helixSpin 44s linear infinite; animation-play-state: paused; }
+.stage[data-run] .spin { animation-play-state: running; }
+@keyframes helixSpin {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-360deg); }
+}
+
+/*
+ * A card. Both states use this same list of functions, so moving between the
+ * helix and the grid interpolates each one: the ribbon untwists, flattens and
+ * lands, with no jump.
+ */
+.card {
+  --ry: var(--a);
+  --tx: 0px;
+  --ty: calc(var(--i) * var(--rise) * -1);
+  --tz: var(--radius);
+  --sk: calc(var(--skew) * -1);
+  position: absolute;
+  left: calc(var(--w) / -2);
+  top: calc(var(--h) / -2);
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  color: var(--text);
+  transform-style: preserve-3d;
+  transform: rotateY(var(--ry)) translateX(var(--tx)) translateY(var(--ty)) translateZ(var(--tz)) skewY(var(--sk));
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 22px 44px -26px rgba(20, 12, 30, .35);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  text-align: start;
+}
+.num { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .12em; color: var(--brand-text); }
+.title { font-family: var(--font-display); font-size: 19px; line-height: 1.2; letter-spacing: -.015em; }
+.desc {
+  color: var(--text2);
+  font-size: 13.5px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  /* Never squeezed by the flex column, which would cut a line in half. */
+  flex-shrink: 0;
+}
+.arrow { margin-top: auto; color: var(--text3); transition: transform .3s, color .3s; }
+
+/* The far side: the brand gradient with the industry's name, turned round so
+   it reads the right way as it swings past. */
+.back {
+  justify-content: flex-end;
+  transform: rotateY(180deg);
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--brand-orange), var(--brand-pink));
+  color: #fff;
+}
+.back .title { font-size: 22px; }
+
+/* ---- unrolling ---- */
+.fit,
+.tilt,
+.spin,
+.card { transition: transform 1s cubic-bezier(.65, 0, .35, 1); }
+.card { transition-delay: var(--d); }
+.twin .card { transition: transform 1s cubic-bezier(.65, 0, .35, 1) var(--d), opacity .5s .5s; }
+
+/* Frozen: the spin stops at the angle it had reached (set from the script),
+   so the unroll starts from exactly what was on screen. */
+.stage[data-freeze] .spin { animation: none; transform: rotateY(var(--spin-at)); }
+
+/* Open: flat, facing front, full size, in the grid. */
+.stage[data-open] .fit { transform: scale(1); }
+.stage[data-open] .tilt { transform: rotateZ(0deg) rotateX(0deg); }
+.stage[data-open] .spin { transform: rotateY(0deg); }
+.stage[data-open] .card {
+  --ry: var(--a-open, 0deg);
+  --tx: var(--gx, 0px);
+  --ty: var(--gy, 0px);
+  --tz: 0px;
+  --sk: 0deg;
+  pointer-events: auto;
+}
+/* The second copy lands under its twin and fades away. */
+.stage[data-open] .twin .card { opacity: 0; pointer-events: none; }
+.twin .card { opacity: 1; }
+
+.stage[data-open] .card:hover .face:not(.back),
+.card:focus-visible .face:not(.back) { border-color: var(--brand-orange); background: var(--hover); }
+.stage[data-open] .card:hover .arrow,
+.card:focus-visible .arrow { color: var(--brand-text); transform: translateX(4px); }
+:global(html[dir="rtl"]) .stage[data-open] .card:hover .arrow,
+:global(html[dir="rtl"]) .card:focus-visible .arrow { transform: scaleX(-1) translateX(4px); }
+.card:focus-visible { outline: none; }
+
+/* Phones: smaller type for the narrower cards. */
+@media (max-width: 639px) {
+  .face { padding: 14px; gap: 5px; border-radius: 14px; }
+  .title { font-size: 15.5px; line-height: 1.3; }
+  .desc { font-size: 13px; -webkit-line-clamp: 5; }
+  .arrow { display: none; }
+  .back .title { font-size: 17px; }
+}
+
+/* Still for anyone who asked their device for less motion: the script opens
+   the grid at once, and nothing turns or flies. */
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-run] .spin { animation-play-state: paused; }
+  .fit,
+  .tilt,
+  .spin,
+  .card,
+  .twin .card { transition-duration: .01s; transition-delay: 0s; }
+}

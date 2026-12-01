@@ -1231,5 +1231,18 @@
   "Logo": "Logo",
   "KF Tech Solutions logo": "Logo de KF Tech Solutions",
   "Call us": "Appelez-nous",
-  "Call or WhatsApp us": "Appelez-nous ou écrivez-nous sur WhatsApp"
+  "Call or WhatsApp us": "Appelez-nous ou écrivez-nous sur WhatsApp",
+  "Leave your number and we'll call you.": "Laissez votre numéro, nous vous rappelons.",
+  "No long form. We call or message you on WhatsApp.": "Pas de long formulaire. Nous vous appelons ou vous écrivons sur WhatsApp.",
+  "Call me back": "Rappelez-moi",
+  "We have your number. We'll call you.": "Nous avons bien reçu votre numéro. Nous vous rappelons.",
+  "We call or message you on WhatsApp, usually within one business day (Sunday–Thursday, Cairo time).": "Nous vous appelons ou vous écrivons sur WhatsApp, en général sous un jour ouvré (du dimanche au jeudi, heure du Caire).",
+  "Or message us on WhatsApp now": "Ou écrivez-nous sur WhatsApp maintenant",
+  "That doesn't look like a valid number. Add the country code, for example +20 or +966.": "Ce numéro ne semble pas valide. Ajoutez l’indicatif du pays, par exemple +20 ou +966.",
+  "Enter an email or a phone number.": "Indiquez un e-mail ou un numéro de téléphone.",
+  "Enter an email address or a phone number": "Indiquez un e-mail ou un numéro de téléphone.",
+  "An email or a number is enough. With a number, we reply on WhatsApp.": "Un e-mail ou un numéro suffit. Avec un numéro, nous répondons sur WhatsApp.",
+  "We call you on WhatsApp at the time you pick.": "Nous vous appelons sur WhatsApp à l’heure choisie.",
+  "Page: {page}": "Page : {page}",
+  "We use cookies to measure visits and for our ads. You can decline; the site works the same.": "Nous utilisons des cookies pour mesurer les visites et pour nos publicités. Vous pouvez refuser ; le site fonctionne de la même façon."
 }

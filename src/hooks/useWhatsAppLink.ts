@@ -1,4 +1,6 @@
+import { useLocation } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
+import { localePath } from "../lib/seo/urls";
 import { useContactInfo } from "../lib/settings";
 
 /**
@@ -14,10 +16,17 @@ import { useContactInfo } from "../lib/settings";
  * a `t()` result); the template around it is translated here.
  */
 export function useWhatsAppLink(topic?: string): string {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { whatsapp } = useContactInfo();
-  const message = topic
+  // Basename-relative, so the language prefix is added back below.
+  const { pathname } = useLocation();
+  let message = topic
     ? t("Hi KF Tech Solutions, I'm interested in {topic}.").replace("{topic}", topic)
     : t("Hi KF Tech Solutions, I'd like to discuss a software project.");
+  // A button with no topic of its own (the floating one, the header, the
+  // footer) still says where it was tapped: the message used to be identical
+  // from every page, so the reply had to start by asking what they wanted.
+  const page = pathname.replace(/\/+$/, "");
+  if (!topic && page) message += `\n${t("Page: {page}").replace("{page}", localePath(lang, page))}`;
   return `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
 }

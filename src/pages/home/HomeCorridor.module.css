@@ -1,0 +1,153 @@
+/*
+ * The "Selected work" stage: a dark band in both themes, like the brand's
+ * video stage, with the project screens flying through it in 3D.
+ *
+ * Its height is fixed in pixels, never vh: on a phone vh changes as the
+ * browser bar hides, which would move everything below it.
+ */
+.band {
+  position: relative;
+  height: 640px;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  /* Never one flat near-black: on the owner's Mac a flat colour band is
+     composited differently and shows hard edges. A soft glow and a slight
+     vertical gradient keep every pixel varying. */
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 50%, rgba(252, 109, 58, .22), rgba(248, 15, 133, .10) 45%, transparent 75%),
+    linear-gradient(180deg, #0c0b10 0%, #09080c 50%, #0d0b11 100%);
+  color: #fff;
+  /* Visible on the dark theme, where the page around it is dark too. */
+  border: 1px solid rgba(255, 255, 255, .07);
+  isolation: isolate;
+  /* Plane sizes and offsets are fractions of the band, not of the screen. */
+  container-type: inline-size;
+  /* Far down the home page: the browser skips its style, layout and paint
+     until it nears the screen, so it costs the first load nothing. The
+     height is fixed, so skipping it moves nothing. */
+  content-visibility: auto;
+  contain-intrinsic-block-size: 640px;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/*
+ * Each plane flies from z -2400px to +780px, fading in over the first 6% of
+ * the trip and out over the last 4%. Its place in the cycle is a negative
+ * delay, so all twelve are spread along the corridor from the first frame.
+ * The side (-1 left, +1 right) sets both the x offset and the inward turn.
+ */
+.plane {
+  --x: calc(var(--side) * 31cqw);
+  --ry: calc(var(--side) * -24deg);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111015;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9);
+  backface-visibility: hidden;
+  opacity: 0;
+}
+/* No animation (and so no compositor layers) until the band is near the
+   screen; paused while it is off it. */
+.band[data-near] .plane {
+  animation: fly var(--duration) linear infinite;
+  animation-delay: var(--delay);
+  animation-play-state: paused;
+}
+.band[data-run] .plane { animation-play-state: running; }
+
+/* Desktop screens wide, phone screens tall; both cropped from the top, where
+   each site's header and hero are. */
+.wide { width: clamp(150px, 27cqw, 400px); aspect-ratio: 16 / 10; }
+.tall { width: clamp(80px, 11cqw, 170px); aspect-ratio: 9 / 18; }
+
+.plane img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+@keyframes fly {
+  0% {
+    transform: translate(-50%, -50%) translate3d(var(--x), 0, -2400px) rotateY(var(--ry));
+    opacity: 0;
+  }
+  6% { opacity: 1; }
+  96% { opacity: 1; }
+  100% {
+    transform: translate(-50%, -50%) translate3d(var(--x), 0, 780px) rotateY(var(--ry));
+    opacity: 0;
+  }
+}
+
+/* The heading sits in the middle of the corridor, with a dark halo so it
+   stays readable whatever screen passes behind it. */
+.content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 0 24px;
+  text-align: center;
+  background: radial-gradient(ellipse 38% 30% at 50% 50%, rgba(8, 7, 11, .78), transparent 100%);
+}
+.content :global(.kf-label) { color: rgba(255, 255, 255, .72); }
+.content h2 { color: #fff; max-width: 14ch; margin-inline: auto; }
+.content a { color: #fff; border-color: rgba(255, 255, 255, .45); }
+.content a:hover { color: #fff; border-color: var(--brand-orange); }
+
+@media (max-width: 900px) {
+  .band { height: 560px; contain-intrinsic-block-size: 560px; }
+}
+
+/* A phone shows the first six planes, re-spaced over the same trip, wider
+   apart so they clear the heading. */
+@media (max-width: 640px) {
+  .band { height: 440px; contain-intrinsic-block-size: 440px; }
+  .plane { --x: calc(var(--side) * 47cqw); }
+  .band[data-near] .plane { animation-delay: var(--delay-phone); }
+  .plane:nth-child(n + 7) { display: none; }
+  .wide { width: 38cqw; }
+  .tall { width: 19cqw; }
+  /* A phone is too narrow to keep the screens clear of the heading, so the
+     halo behind the text is wider and darker there. */
+  .content { background: radial-gradient(ellipse 62% 34% at 50% 50%, rgba(8, 7, 11, .9), rgba(8, 7, 11, .55) 60%, transparent 100%); }
+}
+
+/* Still for anyone who asked their device for less motion: each plane holds
+   the frame its delay puts it on, so the corridor reads as a still picture. */
+@media (prefers-reduced-motion: reduce) {
+  .band[data-run] .plane { animation-play-state: paused; }
+}
+
+/* iOS Safari flattens nested 3D under overflow: hidden; clip-path clips the
+   same area without breaking it. */
+@supports (-webkit-touch-callout: none) {
+  /* Paint containment (content-visibility) may flatten it the same way. */
+  .band { overflow: visible; clip-path: inset(0 round var(--r-card)); content-visibility: visible; }
+}
+
+/* Space between the stage and the project cards under it. */
+.cardsAfter { margin-top: 28px; }

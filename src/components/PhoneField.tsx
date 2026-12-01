@@ -37,6 +37,8 @@ export function PhoneField({
   onBlur,
   onEnter,
   size = "sm",
+  required = true,
+  hint: idleHint,
 }: {
   id: string;
   value: string;
@@ -51,6 +53,11 @@ export function PhoneField({
   onBlur?: () => void;
   onEnter?: () => void;
   size?: "sm" | "lg";
+  /** Whether the form insists on a number; the star and `required` follow it. */
+  required?: boolean;
+  /** The line under an empty field. The default speaks of the chat, so the
+   *  full-page forms pass their own. */
+  hint?: string;
 }) {
   // Country names come from the browser's ICU data, which differs from the
   // build machine's for a few regions; the list (behind the flag button) is
@@ -81,14 +88,14 @@ export function PhoneField({
       </span>
     );
   } else {
-    hint = t("So we can follow up — and find this chat for you next time.");
+    hint = t(idleHint ?? "So we can follow up — and find this chat for you next time.");
   }
 
   return (
     <div className={`${styles.fld} ${size === "lg" ? styles.lg : ""}`}>
       <label htmlFor={id}>
         <span>
-          {t("Phone / WhatsApp")} <b className={styles.req} aria-hidden="true">*</b>
+          {t("Phone / WhatsApp")} {required && <b className={styles.req} aria-hidden="true">*</b>}
         </span>
       </label>
       <div className={`${styles.phoneRow} ${invalid ? styles.phoneRowBad : ""} ${state.valid ? styles.phoneRowOk : ""}`}>
@@ -121,8 +128,8 @@ export function PhoneField({
           inputMode="tel"
           autoComplete="tel"
           dir="ltr"
-          required
-          aria-required="true"
+          required={required}
+          aria-required={required}
           aria-invalid={invalid || undefined}
           aria-describedby={`${id}-hint`}
           value={value}

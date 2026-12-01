@@ -12,18 +12,29 @@ export interface ApiEnvelope<T> {
   message: string | null;
 }
 
-export type LeadSource = "contact" | "campaign";
+export type LeadSource = "contact" | "campaign" | "callback";
 export type LeadStatus = "new" | "contacted" | "won" | "lost";
 
+/**
+ * A full form (`contact`, `campaign`) sends a name, a message and an email or
+ * a phone number. The short "call me back" form (`callback`) sends a phone
+ * number, an optional name, and where it was sent from.
+ */
 export interface LeadPayload {
   source: LeadSource;
-  name: string;
-  email: string;
+  name?: string;
+  email?: string;
   phone?: string;
   company?: string;
   projectType?: string;
   budget?: string;
-  message: string;
+  message?: string;
+  /** Call-back form: the page it was sent from, its language and subject. */
+  page?: string;
+  lang?: string;
+  topic?: string;
+  /** The device's time zone, so the server can read a number typed without a country code. */
+  timezone?: string;
   /** This browser's id, so the lead is linked to what the person browsed. */
   visitorId?: string;
 }

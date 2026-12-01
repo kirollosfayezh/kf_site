@@ -3,11 +3,15 @@ import { useI18n } from "../../lib/i18n";
 import { pick } from "../../lib/content-helpers";
 import { FALLBACK_SOLUTIONS } from "../../lib/fallback-content";
 import { Reveal } from "../../components/Reveal";
+import { IndustryHelix } from "./IndustryHelix";
 import s from "../../styles/sections.module.css";
 import h from "../Home.module.css";
 import type { ContentItem } from "../../services/api-types";
 
-/** The industries, as a short row of links — the detail lives on /solutions. */
+/**
+ * The industries, as cards linking to /solutions (the detail lives there),
+ * turning on a helix that unrolls into a grid as the visitor scrolls.
+ */
 export function HomeSolutions({ solutions }: { solutions: ContentItem[] | null }) {
   const { t, lang } = useI18n();
   const items =
@@ -24,17 +28,7 @@ export function HomeSolutions({ solutions }: { solutions: ContentItem[] | null }
             {t("View all solutions")} <span className="kf-arrow" aria-hidden="true">&rarr;</span>
           </Link>
         </div>
-        <ul className={h.industryList}>
-          {items.map((item) => (
-            <li key={item.key}>
-              <Link to="/solutions" className={h.industry}>
-                <b>{item.title}</b>
-                <span>{item.desc}</span>
-                <span className="kf-arrow" aria-hidden="true">&rarr;</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <IndustryHelix items={items} />
       </Reveal>
     </section>
   );

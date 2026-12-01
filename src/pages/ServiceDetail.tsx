@@ -13,6 +13,7 @@ import { ServiceIcon } from "../components/ServiceIcon";
 import { ProjectGallery, galleryImages } from "../components/ProjectGallery";
 import { useWhatsAppLink } from "../hooks/useWhatsAppLink";
 import { guidesFor } from "../lib/service-guides";
+import { CallbackForm } from "../components/CallbackForm";
 import s from "../styles/sections.module.css";
 
 /** Project slugs a body links to, in order — the write-up already names the
@@ -123,6 +124,9 @@ export function ServiceDetail() {
                 {t("WhatsApp us")}
               </a>
             </div>
+            {/* Where the ad visitors land: the one thing they were willing to
+                leave was a phone number, so ask for it here, not a page away. */}
+            <CallbackForm topic={pick(item.title, lang)} track="service.callback" />
           </Reveal>
         </div>
       </section>

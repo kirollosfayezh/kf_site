@@ -344,6 +344,7 @@ export function Book() {
                     <PhoneField
                       id="kf-book-phone"
                       size="lg"
+                      hint="We call you on WhatsApp at the time you pick."
                       value={phone}
                       country={country}
                       state={phoneState}

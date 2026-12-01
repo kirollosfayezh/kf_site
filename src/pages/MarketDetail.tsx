@@ -12,6 +12,7 @@ import { BalancedGrid } from "../components/BalancedGrid";
 import { ServiceIcon } from "../components/ServiceIcon";
 import { useWhatsAppLink } from "../hooks/useWhatsAppLink";
 import { NotFound } from "./NotFound";
+import { CallbackForm } from "../components/CallbackForm";
 import s from "../styles/sections.module.css";
 
 /**
@@ -92,6 +93,7 @@ export function MarketDetail({ slug }: { slug: string }) {
                 {t("WhatsApp us")}
               </a>
             </div>
+            <CallbackForm topic={title} track="market.callback" />
           </Reveal>
         </div>
       </section>

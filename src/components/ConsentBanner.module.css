@@ -73,9 +73,13 @@
   color: #fff;
 }
 
+/* On a phone the bar used to take a quarter of the screen, over the very
+   buttons a new visitor came to press. Smaller type, less padding and slimmer
+   buttons keep the same two equal choices in about half the height. */
 @media (max-width: 720px) {
-  .bar { padding: 12px; }
-  .panel { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; }
+  .bar { padding: 8px; }
+  .panel { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+  .text { font-size: var(--fs-label); line-height: 1.45; }
   .actions { gap: 8px; }
-  .btn { flex: 1; text-align: center; }
+  .btn { flex: 1; text-align: center; padding: 8px 12px; }
 }

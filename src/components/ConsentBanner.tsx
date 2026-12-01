@@ -76,9 +76,7 @@ export function ConsentBanner({ settings }: { settings: SiteSettings | null }) {
     <div className={s.bar} role="region" aria-label={t("Cookie choices")}>
       <div className={s.panel} ref={panelRef}>
         <p className={s.text}>
-          {t(
-            "We use cookies to measure how the site is used and to make our advertising relevant. You can decline and the site works exactly the same.",
-          )}
+          {t("We use cookies to measure visits and for our ads. You can decline; the site works the same.")}
         </p>
         <div className={s.actions}>
           <button type="button" className={s.btn} onClick={() => decide("denied")}>
