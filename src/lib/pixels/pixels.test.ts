@@ -126,3 +126,40 @@ describe("the data layer", () => {
     expect(calls).toHaveLength(2);
   });
 });
+
+describe("which tags load", () => {
+  afterEach(() => {
+    vi.doUnmock("./loaders.ts");
+    vi.unstubAllGlobals();
+  });
+
+  // The agency's container was published empty for weeks while the site's own
+  // ids were switched off by it, so nothing was measured. Both must run.
+  it("loads the site's own ids alongside a Tag Manager container", async () => {
+    fakeBrowser({ stored: "granted" });
+    const calls: string[] = [];
+    vi.resetModules();
+    vi.doMock("./loaders.ts", async (original) => {
+      const real = await original<typeof import("./loaders.ts")>();
+      const spy = (name: string) => (id: string) => void calls.push(`${name}:${id}`);
+      return {
+        ...real,
+        ensureGtag: () => {},
+        loadGtm: spy("gtm"),
+        loadGoogleAnalytics: spy("ga4"),
+        loadTikTok: spy("tiktok"),
+        loadSnapchat: spy("snap"),
+      };
+    });
+    (window as unknown as { gtag: () => void }).gtag = () => {};
+    const pixels = await import("./index.ts");
+    pixels.initPixels({
+      consentMode: true,
+      gtmId: "GTM-TEST",
+      googleAnalyticsId: "G-TEST",
+      tiktokPixelId: "TT1",
+      snapchatPixelId: "SC1",
+    });
+    expect(calls).toEqual(["gtm:GTM-TEST", "ga4:G-TEST", "tiktok:TT1", "snap:SC1"]);
+  });
+});

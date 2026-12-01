@@ -75,16 +75,18 @@ let active = false;
 /**
  * Loads every configured tag. Idempotent — each loader checks its own flag.
  *
- * A container is expected to own the individual tags. Loading them here as
- * well is the documented double-count, so direct ids are honoured only when
- * there is no container.
+ * The container and the direct ids load side by side. Until 1 Dec 2026 a
+ * container switched the direct ids off, on the assumption that it owned
+ * them; the live container (the ad agency's) was published empty, so for
+ * weeks nothing at all was measured. Now the site's own Google Analytics,
+ * TikTok and Snapchat always run, and the container adds whatever the agency
+ * puts in it. The one rule that keeps the numbers honest: the container must
+ * not carry a tag for an id that is also set here (e.g. the same GA4
+ * measurement id), or those hits are counted twice.
  */
 function loadAll(): void {
   const gtm = clean(config.gtmId);
-  if (gtm) {
-    loadGtm(gtm);
-    return;
-  }
+  if (gtm) loadGtm(gtm);
   const ga = clean(config.googleAnalyticsId);
   const ads = clean(config.googleAdsId);
   const meta = clean(config.metaPixelId);
