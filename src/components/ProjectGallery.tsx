@@ -273,8 +273,21 @@ export function GallerySlide({
     if (imgRef.current?.complete) measure();
   }, [measure]);
 
+  // Intrinsic size attributes: CSS fills the box either way (`.slide img`,
+  // `.cardMedia img`), but without them Lighthouse flags the images as
+  // unsized and the browser cannot reserve their shape before the first byte.
   const img = (
-    <Img ref={imgRef} src={src} alt={alt} width={width} sizes={sizes} priority={priority} eager={eager} onLoad={measure} />
+    <Img
+      ref={imgRef}
+      src={src}
+      alt={alt}
+      width={width}
+      sizes={sizes}
+      priority={priority}
+      eager={eager}
+      onLoad={measure}
+      intrinsic={[width, Math.round(width / DEFAULT_RATIO[device])]}
+    />
   );
   if (device === "photo") return img;
   return (

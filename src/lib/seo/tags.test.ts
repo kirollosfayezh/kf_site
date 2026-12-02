@@ -184,7 +184,8 @@ describe("seoTags", () => {
     );
     const tags = seoTags(post, "en", ORIGIN);
     expect(node(tags, "BlogPosting").headline).toBe("Choosing a POS for a restaurant, step by step");
-    expect(tags[0]).toEqual({ kind: "title", text: "Choosing a restaurant POS" });
+    // The search title, with the short brand added because it fits.
+    expect(tags[0]).toEqual({ kind: "title", text: "Choosing a restaurant POS | KF Tech" });
   });
 
   it("keeps German and French articles and case studies out of search, and nothing else", () => {

@@ -55,6 +55,27 @@ const DESC_MAX = 160;
  * <title> and og:title change; the page's own <h1> is untouched.
  */
 export function fitTitle(title: string): string {
+  return withBrand(shorten(title));
+}
+
+/** Short forms of the brand, tried in order, for a title that lost the full one. */
+const SHORT_BRANDS = [" | KF Tech", " | KFTech"];
+
+/**
+ * Puts the brand back on a title that has none, when a short form still fits.
+ *
+ * Shortening drops "| KF Tech Solutions" first, which left most case-study and
+ * article titles without the company's name at all (the SEO audit counted 257).
+ * Nothing is removed here: the brand is only added, and only when the whole
+ * title stays within the limit.
+ */
+function withBrand(t: string): string {
+  if (/KF ?Tech/i.test(t)) return t;
+  for (const b of SHORT_BRANDS) if (t.length + b.length <= TITLE_MAX) return t + b;
+  return t;
+}
+
+function shorten(title: string): string {
   if (title.length <= TITLE_MAX) return title;
   const fits = (t: string) => t.length >= TITLE_MIN && t.length <= TITLE_MAX;
   let t = title.match(/^(.*\S)\s+[|—–-]\s+KF Tech[^|—–]*$/)?.[1] ?? title;

@@ -3,7 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
 import { useFaqSchema, useSeo } from "../components/Seo";
 import { PAGES, SITE_ORIGIN, absolute, articlePageSeo, localePath, type PageSeo } from "../lib/seo";
-import { articleExtras, listedIn, pick, pickPlain, metaString } from "../lib/content-helpers";
+import { articleExtras, pick, pickPlain, metaString } from "../lib/content-helpers";
+import { relatedPosts } from "../lib/related-posts";
 import { renderRichText, readingMinutes, extractFaq } from "../lib/rich-text";
 import { useContentItem, useContentList } from "../hooks/useContent";
 import { Reveal } from "../components/Reveal";
@@ -58,13 +59,8 @@ export function Article() {
 
   const tag = metaString(post?.meta, "tag");
 
-  /** Same category first, newest otherwise — never this post, and never one
-   *  that is not written in this language (its link would serve English). */
-  const related = useMemo(() => {
-    const items = (all.data ?? []).filter((x) => x.id !== post?.id && x.slug !== post?.slug && listedIn(x.meta, lang));
-    const sameTag = items.filter((x) => metaString(x.meta, "tag") === tag);
-    return (sameTag.length ? sameTag : items).slice(0, 3);
-  }, [all.data, post?.id, post?.slug, tag, lang]);
+  /** Same category first, newest otherwise (see `relatedPosts`). */
+  const related = useMemo(() => relatedPosts(all.data ?? [], post, lang), [all.data, post, lang]);
 
   if (loading) return <p className={s.state} style={{ paddingTop: 160 }}>{t("Loading…")}</p>;
   if (error || !post) {

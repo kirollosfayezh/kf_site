@@ -23,6 +23,11 @@ type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "srcSet" | "loadi
    */
   eager?: boolean;
   ref?: Ref<HTMLImageElement>;
+  /**
+   * `width`/`height` attributes for the element. Only for images whose box is
+   * sized by CSS anyway: they tell the browser the shape, they do not size it.
+   */
+  intrinsic?: [number, number];
 };
 
 /**
@@ -36,7 +41,7 @@ type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "srcSet" | "loadi
  * The media containers in `sections.module.css` already carry `aspect-ratio`,
  * so the slot is reserved before the file arrives and nothing shifts.
  */
-export function Img({ src, alt, width = 1200, sizes, quality, fit, priority = false, eager = false, ...rest }: Props) {
+export function Img({ src, alt, width = 1200, sizes, quality, fit, priority = false, eager = false, intrinsic, ...rest }: Props) {
   const opts = { width, quality, fit };
   return (
     <img
@@ -47,6 +52,7 @@ export function Img({ src, alt, width = 1200, sizes, quality, fit, priority = fa
       loading={priority || eager ? "eager" : "lazy"}
       decoding={priority ? "sync" : "async"}
       fetchPriority={priority ? "high" : "low"}
+      {...(intrinsic ? { width: intrinsic[0], height: intrinsic[1] } : {})}
       {...rest}
     />
   );

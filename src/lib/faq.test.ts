@@ -44,3 +44,10 @@ describe("extractFaq", () => {
     expect(extractFaq("")).toEqual([]);
   });
 });
+
+describe("extractFaq: colloquial Arabic heading", () => {
+  it("reads «أسئلة بتتكرر» as the FAQ section, as ten older Arabic articles head it", () => {
+    const md = "## مقدمة\nنص.\n\n## أسئلة بتتكرر\n\n### بياخد وقت قد إيه؟\nمن أسبوعين لشهر.\n";
+    expect(extractFaq(md)).toEqual([{ q: "بياخد وقت قد إيه؟", a: "من أسبوعين لشهر." }]);
+  });
+});

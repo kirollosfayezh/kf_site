@@ -26,6 +26,7 @@ import { cardView } from "../../src/lib/reading-time.ts";
 import { FALLBACK_FAQS } from "../../src/lib/fallback-content.ts";
 import { extractFaq } from "../../src/lib/faq.ts";
 import { guidesFor, type GuideCard } from "../../src/lib/service-guides.ts";
+import { relatedPosts, type RelatedCard } from "../../src/lib/related-posts.ts";
 import { bootScript } from "../boot-script.ts";
 import {
   ITEM_MODULES,
@@ -105,6 +106,24 @@ export function listsFor(ctx: BuildContext, lang: Lang): Record<string, unknown>
   return out;
 }
 
+/** The modules that render project cards (summary, photos), so need the full list. */
+const PROJECT_CARD_MODULES = new Set<string>([ROUTE_MODULES["/"], ROUTE_MODULES["/projects"], ITEM_MODULES.service]);
+
+/**
+ * A project as the phone menu reads it: id, slug, order, the concept flag and
+ * the title in the languages `pick()` can return for this page.
+ */
+export function menuView(item: ArticleLike, lang: Lang): ArticleLike {
+  const title = item.title ?? {};
+  const keep: Lang[] = title[lang]?.trim() ? [lang] : ["en", "ar"];
+  const t: Partial<Record<Lang, string>> = {};
+  for (const l of keep) if (title[l] !== undefined) t[l] = title[l];
+  const out: Record<string, unknown> = { id: item.id, slug: item.slug, title: t };
+  if ((item as { order?: number }).order !== undefined) out.order = (item as { order?: number }).order;
+  if (item.meta?.concept === true) out.meta = { concept: true };
+  return out as ArticleLike;
+}
+
 function hasText(text: ArticleLike["summary"]): boolean {
   return Object.values(text ?? {}).some((v) => typeof v === "string" && v.trim() !== "");
 }
@@ -174,6 +193,23 @@ export async function renderBody(
   if (moduleKey === ITEM_MODULES.service && Array.isArray(posts)) {
     const slug = page.path.split("/").pop() ?? "";
     content["list:blogPosts"] = guidesFor(posts as GuideCard[], slug, lang);
+  }
+  // Same idea for an article: it reads the whole blog list only to show three
+  // related posts. Keep those three (`relatedPosts` picks the same three from
+  // them on hydration); this was ~64 kB on every one of ~210 article pages.
+  if (moduleKey === ITEM_MODULES.article && Array.isArray(posts)) {
+    const slug = page.path.split("/").pop() ?? "";
+    const post = ctx.articles.find((a) => (a.slug || a.id) === slug);
+    content["list:blogPosts"] = relatedPosts(posts as RelatedCard[], post, lang);
+  }
+  // Every page reads the project list for the phone menu's "Projects" branch,
+  // which shows only titles. Only the pages that show project cards (home,
+  // /projects, a service page's related work) keep the full cards; everywhere
+  // else the menu's fields are enough (~52 kB → a few kB). The list is
+  // revalidated from the API on load, like every list.
+  const projects = content["list:projects"];
+  if (!PROJECT_CARD_MODULES.has(moduleKey) && Array.isArray(projects)) {
+    content["list:projects"] = (projects as ArticleLike[]).map((p) => menuView(p, lang));
   }
 
   const overrides = ctx.translations[lang];

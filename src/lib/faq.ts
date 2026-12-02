@@ -16,6 +16,8 @@ const FAQ_HEADINGS = [
   "frequently asked questions",
   "أسئلة متكررة",
   "أسئلة شائعة",
+  // Colloquial Egyptian, as ten of the older Arabic articles head the section.
+  "أسئلة بتتكرر",
   "häufige fragen",
   "questions fréquentes",
 ];
