@@ -7,6 +7,7 @@ import { Reveal } from "../components/Reveal";
 import { BalancedGrid } from "../components/BalancedGrid";
 import { Img } from "../components/Img";
 import { Testimonials } from "../components/Testimonials";
+import { Honeypot } from "../components/Honeypot";
 import { useWhatsAppLink } from "../hooks/useWhatsAppLink";
 import { trackConversion } from "../lib/conversions";
 import { submitLead } from "../services/leads";
@@ -51,6 +52,7 @@ export function Campaign() {
   const { t, lang } = useI18n();
   const waLink = useWhatsAppLink(t("a free quote"));
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [website, setWebsite] = useState("");
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -77,6 +79,7 @@ export function Campaign() {
         phone: form.phone || undefined,
         projectType: form.type || undefined,
         message: form.message,
+        website: website || undefined,
       });
       setSent(true);
       // After the API accepted it — never on the button.
@@ -153,6 +156,7 @@ export function Campaign() {
                   </label>
                 </div>
                 {err && <div className={c.formError}>{t(err)}</div>}
+                <Honeypot value={website} onChange={setWebsite} />
                 <button type="submit" disabled={sending} className={`btn btn-primary ${c.submitBtn}`}>
                   {sending ? t("Sending…") : t("Send my request")}
                 </button>

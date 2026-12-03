@@ -40,6 +40,9 @@ export function AnalyticsProvider({ settings }: { settings: SiteSettings | null 
 
   useEffect(() => {
     const path = location.pathname || "/";
+    // A private link (a client's quote, `/q/<token>`) is dealt with inside
+    // both calls, so no caller can forget it: ours records the page without
+    // its token, and the tags are told nothing at all (see lib/private-path).
     trackPageview(path);
     // Suppressed until the replay above has run, so the entry page is reported
     // exactly once rather than zero or two times.

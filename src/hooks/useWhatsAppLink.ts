@@ -1,3 +1,4 @@
+import { isPrivatePath } from "../lib/private-path";
 import { useLocation } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
 import { localePath } from "../lib/seo/urls";
@@ -27,6 +28,8 @@ export function useWhatsAppLink(topic?: string): string {
   // footer) still says where it was tapped: the message used to be identical
   // from every page, so the reply had to start by asking what they wanted.
   const page = pathname.replace(/\/+$/, "");
-  if (!topic && page) message += `\n${t("Page: {page}").replace("{page}", localePath(lang, page))}`;
+  // Never a private link: a client's quote address is the key to the quote,
+  // and this text is handed to WhatsApp (see lib/private-path).
+  if (!topic && page && !isPrivatePath(page)) message += `\n${t("Page: {page}").replace("{page}", localePath(lang, page))}`;
   return `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
 }

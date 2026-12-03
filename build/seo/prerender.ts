@@ -464,8 +464,12 @@ export async function prerenderPages(
     join(distDir, "article-shell.html"),
     injectHead(
       shell,
-      `<title data-kf-seo="1">${(ctx.pages.blog ?? PAGES.blog).title}</title>\n    ` +
-        `<meta name="robots" content="noindex,follow" data-kf-seo="1" />`,
+      // Through `tagsToHtml`, like every other page's head: the title is CMS
+      // text, and written in raw a `</title><script>` in it would be markup.
+      tagsToHtml([
+        { kind: "title", text: (ctx.pages.blog ?? PAGES.blog).title },
+        { kind: "meta", attr: "name", key: "robots", content: "noindex,follow" },
+      ]),
     ),
     "utf8",
   );

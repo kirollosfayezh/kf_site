@@ -37,6 +37,8 @@ export interface LeadPayload {
   timezone?: string;
   /** This browser's id, so the lead is linked to what the person browsed. */
   visitorId?: string;
+  /** The honeypot (components/Honeypot): only ever set by a bot, and the API drops a lead that has it. */
+  website?: string;
 }
 
 export interface Lead extends LeadPayload {

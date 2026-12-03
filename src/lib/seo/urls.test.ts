@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { absolute, languageAlternates, localePath, markdownPath } from "./urls.ts";
+import { absolute, languageAlternates, localePath, markdownPath, sitePath } from "./urls.ts";
+
+describe("sitePath", () => {
+  it("leaves an ordinary path exactly as it is", () => {
+    for (const path of ["/", "/services", "/blog/a//b", "/a\\b", "/feed.xml", ""]) expect(sitePath(path)).toBe(path);
+  });
+
+  it("turns anything a browser would read as another host back into a path here", () => {
+    expect(sitePath("//evil.example/x")).toBe("/evil.example/x");
+    expect(sitePath("///evil.example")).toBe("/evil.example");
+    expect(sitePath("/\\evil.example")).toBe("/evil.example");
+    expect(sitePath("\\\\evil.example")).toBe("/evil.example");
+    expect(sitePath("\\/\\/evil.example")).toBe("/evil.example");
+  });
+});
 
 describe("localePath", () => {
   it("keeps English at the root and prefixes every other language", () => {
@@ -11,6 +25,15 @@ describe("localePath", () => {
   it("maps the homepage to the bare language prefix, with no trailing slash", () => {
     expect(localePath("en", "/")).toBe("/");
     expect(localePath("fr", "/")).toBe("/fr");
+  });
+
+  // The language menu builds its links from the address bar: on
+  // `https://<site>//evil.example` the English entry was `href="//evil.example"`.
+  it("never returns a path a browser would read as another host", () => {
+    expect(localePath("en", "//evil.example")).toBe("/evil.example");
+    expect(localePath("en", "/\\evil.example/x")).toBe("/evil.example/x");
+    expect(localePath("ar", "//evil.example")).toBe("/ar/evil.example");
+    expect(localePath("de", "//")).toBe("/de");
   });
 });
 

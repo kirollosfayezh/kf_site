@@ -262,6 +262,18 @@ describe("tagsToHtml", () => {
     expect(html).toBe('<meta name="description" content="Fish &amp; &quot;chips&quot; &lt;b&gt;" data-kf-seo="1" />');
   });
 
+  // The quote shell's head is written with these two tags (build/seo/prerender.ts).
+  it("escapes a title, so CMS text cannot close the tag and open another", () => {
+    const html = tagsToHtml([
+      { kind: "title", text: "Blog</title><script>alert(1)</script> & more" },
+      { kind: "meta", attr: "name", key: "robots", content: "noindex,follow" },
+    ]);
+    expect(html).toBe(
+      '<title data-kf-seo="1">Blog&lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt; &amp; more</title>\n    ' +
+        '<meta name="robots" content="noindex,follow" data-kf-seo="1" />',
+    );
+  });
+
   it("cannot be broken out of by a </script> inside JSON-LD", () => {
     const html = tagsToHtml([{ kind: "jsonld", data: { name: "</script><script>alert(1)</script>" } }]);
     expect(html).not.toContain("</script><script>");

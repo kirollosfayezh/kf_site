@@ -1,4 +1,5 @@
 import { isLang, type Lang } from "./langs.ts";
+import { sitePath } from "./seo/urls.ts";
 
 /**
  * Keeps a visitor in the language they chose.
@@ -37,8 +38,14 @@ function redirectLegacyParam(path: string, first: string | undefined): boolean {
   params.delete("lang");
   const search = params.toString() ? `?${params.toString()}` : "";
   const prefixed = first && isLang(first);
-  const unprefixed = prefixed ? path.slice(first.length + 1) || "/" : path;
-  const target = param === "en" ? unprefixed : `/${param}${unprefixed === "/" ? "" : unprefixed}`;
+  // The target is built from the address bar, so each step is made
+  // unmistakably a path on this site: `/en//evil.example?lang=en` loses its
+  // prefix and would otherwise redirect to `//evil.example`, which a browser
+  // reads as another host. (Vercel tidies such URLs before they get here;
+  // this must not depend on it.)
+  const own = sitePath(path);
+  const unprefixed = prefixed ? own.slice(first.length + 1) || "/" : own;
+  const target = sitePath(param === "en" ? unprefixed : `/${param}${unprefixed === "/" ? "" : unprefixed}`);
   try {
     localStorage.setItem(STORAGE_KEY, param);
   } catch {

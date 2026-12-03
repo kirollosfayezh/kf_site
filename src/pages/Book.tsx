@@ -7,6 +7,7 @@ import { PhoneField } from "../components/PhoneField";
 import { zoneName } from "./home/gulf";
 import { Calendar, type DayKey } from "../components/Calendar";
 import { Reveal } from "../components/Reveal";
+import { Honeypot } from "../components/Honeypot";
 import { useWhatsAppLink } from "../hooks/useWhatsAppLink";
 import { trackConversion } from "../lib/conversions";
 import { ApiError } from "../services/http";
@@ -85,6 +86,7 @@ export function Book() {
   useEffect(() => setCountry(guessCountry(lang)), [lang]);
   const [name, setName] = useState("");
   const [topic, setTopic] = useState("");
+  const [website, setWebsite] = useState("");
   const [attempted, setAttempted] = useState(false);
   const [touched, setTouched] = useState(false);
   const [sending, setSending] = useState(false);
@@ -159,6 +161,7 @@ export function Book() {
         name: name.trim() || undefined,
         topic: topic.trim() || undefined,
         lang,
+        website: website || undefined,
       });
       if (phoneState.country) rememberCountry(phoneState.country);
       setDone(res);
@@ -169,6 +172,9 @@ export function Book() {
         setError("That time was just taken — please pick another.");
         setSlot(null);
         load();
+      } else if (err instanceof ApiError && err.code === "ALREADY_BOOKED") {
+        // One phone number holds two upcoming calls at most (the API's rule).
+        setError("You already have calls booked with us. We will call you at the times you chose.");
       } else if (err instanceof ApiError && err.code === "INVALID_PHONE") {
         setError("Please enter a valid phone number, including the country code.");
       } else {
@@ -385,6 +391,7 @@ export function Book() {
                   </div>
 
                   {error && <p className={c.formError}>{t(error)}</p>}
+                  <Honeypot value={website} onChange={setWebsite} />
                   <button type="submit" disabled={sending} className={`btn btn-primary ${c.submitBtn}`}>
                     {sending ? t("Sending…") : t("Confirm booking")} <span className="kf-arrow" aria-hidden="true">&rarr;</span>
                   </button>

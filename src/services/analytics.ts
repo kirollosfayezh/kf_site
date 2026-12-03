@@ -1,5 +1,6 @@
 import { API_BASE } from "./http";
 import { isOwnerDevice } from "../lib/owner-device";
+import { redactPath } from "../lib/private-path";
 
 /**
  * First-party analytics: page views and clicks on the controls that matter,
@@ -127,7 +128,7 @@ function touch(): Touch {
   const q = new URLSearchParams(window.location.search);
   const t: Touch = {
     referrer: hostOf(entry?.referrer) ?? referrer(),
-    landingPath: window.location.pathname,
+    landingPath: redactPath(window.location.pathname),
     utmSource: q.get("utm_source") ?? undefined,
     utmMedium: q.get("utm_medium") ?? undefined,
     utmCampaign: q.get("utm_campaign") ?? undefined,
@@ -207,6 +208,13 @@ function flush(): void {
   send(batch);
 }
 
+/**
+ * Every path leaves through here, and leaves without a private link's token
+ * (see lib/private-path): a client's quote is still counted as a page that
+ * was opened, as `/q/:token`, but the address that opens it is not stored.
+ * The referrer needs no such care — only its host is kept, and our own host
+ * not at all.
+ */
 function enqueue(event: Omit<QueuedEvent, "ts" | "visitorId" | "device" | "lang" | "referrer" | "sessionId">): void {
   // The owner's own devices are not visitors (see lib/owner-device).
   if (isOwnerDevice()) return;
@@ -214,7 +222,7 @@ function enqueue(event: Omit<QueuedEvent, "ts" | "visitorId" | "device" | "lang"
   if (s.fresh) {
     queue.push({
       type: "session",
-      path: window.location.pathname,
+      path: redactPath(window.location.pathname),
       visitorId: visitorId(),
       sessionId: s.id,
       touch: touch(),
@@ -226,6 +234,7 @@ function enqueue(event: Omit<QueuedEvent, "ts" | "visitorId" | "device" | "lang"
   }
   queue.push({
     ...event,
+    path: redactPath(event.path),
     sessionId: s.id,
     visitorId: visitorId(),
     device: device(),

@@ -16,6 +16,7 @@ import {
   loaded,
 } from "./loaders.ts";
 import { clean, push } from "./util.ts";
+import { isPrivatePath } from "../private-path.ts";
 
 /**
  * Third-party marketing tags for the public site.
@@ -73,6 +74,32 @@ let config: TrackingSettings = {};
 let active = false;
 
 /**
+ * A private link — a client's quote, `/q/<token>` — is never shown to a tag.
+ * Every tag reports the address of the page it runs on, and that address is
+ * the key to the quote.
+ *
+ * So once a page load has been on such a link, nothing loads and nothing is
+ * sent until the next full page load — not only while the quote is on
+ * screen. The router changes page without reloading, so a tag that arrived
+ * on the next page would still be running when the visitor pressed Back to
+ * the quote, and Google's tag reports history changes by itself, whatever
+ * this file sends.
+ *
+ * Read from the address bar rather than passed in: that is the URL a tag
+ * would report, and it is already the new one when a route change is
+ * announced. `services/analytics.ts` keeps counting the page, without the
+ * token.
+ */
+const onPrivatePage = () => typeof window !== "undefined" && isPrivatePath(window.location?.pathname ?? "");
+// Checked on arrival too: a visitor can leave the quote before the settings
+// (and with them the first call into this file) have loaded.
+let privateVisit = onPrivatePage();
+const keptPrivate = () => (privateVisit ||= onPrivatePage());
+
+/** Whether events may be published: tags initialised, and no private link to give away. */
+const live = () => active && !keptPrivate();
+
+/**
  * Loads every configured tag. Idempotent — each loader checks its own flag.
  *
  * The container and the direct ids load side by side. Until 1 Dec 2026 a
@@ -85,6 +112,11 @@ let active = false;
  * measurement id), or those hits are counted twice.
  */
 function loadAll(): void {
+  // The one place a tag can be requested from, so the one place to refuse.
+  if (keptPrivate()) {
+    if (config.debug) console.info("[pixels] private link — no marketing tags loaded.");
+    return;
+  }
   const gtm = clean(config.gtmId);
   if (gtm) loadGtm(gtm);
   const ga = clean(config.googleAnalyticsId);
@@ -231,7 +263,7 @@ const enabled = (key: string) => config.events?.[key] !== false;
  * arrived — after Accept, that meant every held page view fired at once.
  */
 export function pixelPageview(path: string): void {
-  if (!active || !enabled("pageview")) return;
+  if (!live() || !enabled("pageview")) return;
   push({ event: "kf_pageview", page_path: path });
   if (config.debug) console.info("[pixels] pageview", path);
 
@@ -246,7 +278,7 @@ export function pixelPageview(path: string): void {
  * the platforms receive their own name for the semantic event behind it.
  */
 export function pixelEvent(label: string): void {
-  if (!active) return;
+  if (!live()) return;
   const event = classify(label);
   if (!enabled(event)) return;
 
@@ -266,7 +298,7 @@ export function pixelEvent(label: string): void {
  * only, never from a button.
  */
 export function pixelConversion(kind: ConversionKind, details: ConversionDetails = {}): void {
-  if (!active) return;
+  if (!live()) return;
   const spec = CONVERSIONS[kind];
   if (!enabled(spec.switch)) return;
 

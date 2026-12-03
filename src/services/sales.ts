@@ -29,7 +29,8 @@ export interface BookingResult {
   timezone: string;
 }
 
-export function createBooking(input: { start: string; phone: string; phoneCountry?: string; name?: string; topic?: string; lang: string }) {
+/** `website` is the honeypot (components/Honeypot): only ever set by a bot, and the API drops a booking that has it. */
+export function createBooking(input: { start: string; phone: string; phoneCountry?: string; name?: string; topic?: string; lang: string; website?: string }) {
   return apiFetch<BookingResult>("/bookings", {
     method: "POST",
     body: JSON.stringify({ ...input, visitorId: currentVisitorId() }),

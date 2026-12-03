@@ -163,3 +163,66 @@ describe("which tags load", () => {
     expect(calls).toEqual(["gtm:GTM-TEST", "ga4:G-TEST", "tiktok:TT1", "snap:SC1"]);
   });
 });
+
+describe("a private quote link", () => {
+  afterEach(() => {
+    vi.doUnmock("./loaders.ts");
+    vi.unstubAllGlobals();
+  });
+
+  /** A returning visitor who accepted cookies, arriving on `path` — the case in which every tag would load at once. */
+  async function arriveOn(path: string) {
+    fakeBrowser({ stored: "granted" });
+    const win = window as unknown as EventTarget & { location: { pathname: string }; dataLayer?: unknown[]; gtag: () => void };
+    win.location = { pathname: path };
+    win.gtag = () => {};
+    const requested: string[] = [];
+    vi.resetModules();
+    vi.doMock("./loaders.ts", async (original) => {
+      const real = await original<typeof import("./loaders.ts")>();
+      const spy = (name: string) => (id: string) => void requested.push(`${name}:${id}`);
+      return { ...real, ensureGtag: () => {}, loadGtm: spy("gtm"), loadGoogleAnalytics: spy("ga4"), loadMetaPixel: spy("meta") };
+    });
+    const pixels = await import("./index.ts");
+    pixels.initPixels({ consentMode: true, gtmId: "GTM-TEST", googleAnalyticsId: "G-TEST", metaPixelId: "M1" });
+    return { pixels, requested, win, layer: () => win.dataLayer ?? [] };
+  }
+
+  it("requests no tag and publishes nothing on a quote page, in any language", async () => {
+    for (const path of ["/q/8f3kA-_z", "/ar/q/8f3kA-_z", "/Q/8f3kA-_z"]) {
+      const { pixels, requested, layer } = await arriveOn(path);
+      pixels.pixelPageview(path);
+      pixels.pixelEvent("quote.accept-open");
+      pixels.pixelConversion("quote_accepted", { value: 500, currency: "EGP", id: "Q-1" });
+      expect(requested, path).toEqual([]);
+      expect(layer(), path).toEqual([]);
+    }
+  });
+
+  it("stays silent for the rest of that page load, so Back to the quote finds no tag running", async () => {
+    const { pixels, requested, win, layer } = await arriveOn("/de/q/8f3kA-_z");
+    win.location.pathname = "/de/contact";
+    pixels.pixelPageview("/contact");
+    // Accepting cookies is the other thing that loads every tag.
+    pixels.setConsent("granted");
+    expect(requested).toEqual([]);
+    expect(layer()).toEqual([]);
+  });
+
+  it("is told nothing about a quote opened after the tags had loaded", async () => {
+    const { pixels, requested, win, layer } = await arriveOn("/contact");
+    expect(requested).toEqual(["gtm:GTM-TEST", "ga4:G-TEST", "meta:M1"]);
+    win.location.pathname = "/q/8f3kA-_z";
+    pixels.pixelPageview("/q/8f3kA-_z");
+    pixels.pixelEvent("quote.accept-open");
+    pixels.pixelConversion("quote_accepted", { value: 500, currency: "EGP", id: "Q-1" });
+    expect(layer()).toEqual([]);
+  });
+
+  it("leaves a public page that merely resembles one alone", async () => {
+    const { pixels, requested, layer } = await arriveOn("/blog/q/a");
+    pixels.pixelPageview("/blog/q/a");
+    expect(requested).toEqual(["gtm:GTM-TEST", "ga4:G-TEST", "meta:M1"]);
+    expect(layer()).toEqual([{ event: "kf_pageview", page_path: "/blog/q/a" }]);
+  });
+});

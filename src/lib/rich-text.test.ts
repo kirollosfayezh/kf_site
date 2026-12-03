@@ -54,4 +54,59 @@ describe("renderRichText site links", () => {
     expect(out).toContain('<a href="/uae" hrefLang="en">VAE</a>');
     expect(out).toContain('href="/de/services/automation"');
   });
+
+  it("routes a path with one leading slash, query and anchor included", async () => {
+    expect(await inLang("ar", "See [pricing](/services/pos?tab=plans#pricing).")).toContain('<a href="/ar/services/pos?tab=plans#pricing"');
+  });
+
+  it("does not take a path that a browser would read as another site for one of ours", async () => {
+    for (const target of ["//evil.example/x", "/\\evil.example/x", "///evil.example", "/\\/evil.example"]) {
+      const md = `See [our prices](${target}).`;
+      expect(await inLang("ar", md), target).toBe(`<p>${md}</p>`);
+    }
+  });
+});
+
+describe("renderRichText link targets", () => {
+  it("links a web address in a new tab, whatever the case of its scheme", () => {
+    expect(html("[Docs](https://example.com/a?b=1) and [old](HTTP://example.com)")).toBe(
+      '<p><a href="https://example.com/a?b=1" target="_blank" rel="noopener noreferrer">Docs</a> and ' +
+        '<a href="HTTP://example.com" target="_blank" rel="noopener noreferrer">old</a></p>',
+    );
+  });
+
+  it("links an email address, a phone number and an anchor on the page", () => {
+    expect(html("[Write](mailto:hello@kf.test), [call](tel:+201000000000) or [go up](#pricing)")).toBe(
+      '<p><a href="mailto:hello@kf.test">Write</a>, <a href="tel:+201000000000">call</a> or <a href="#pricing">go up</a></p>',
+    );
+  });
+
+  it("leaves every other target as the text that was typed, never a link", () => {
+    const targets = [
+      "javascript:alert(document.cookie)",
+      "JaVaScRiPt:alert(1)",
+      "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+      "vbscript:msgbox(1)",
+      "file:///etc/passwd",
+      "ftp://files.example/x",
+      "intent://scan/#Intent;scheme=zxing;end",
+      "\\\\evil.example/x",
+      "evil.example/x",
+      "./relative",
+      "?q=1",
+    ];
+    for (const target of targets) {
+      const md = `Read [the guide](${target}) first.`;
+      const out = html(md);
+      expect(out, target).not.toContain("<a");
+      expect(out, target).toBe(`<p>${md}</p>`);
+    }
+  });
+
+  it("applies inside lists, tables, quotes and headings too", () => {
+    const bad = "[x](javascript:alert(1))";
+    const out = html(`## ${bad}\n\n- ${bad}\n\n> ${bad}\n\n| a |\n| - |\n| ${bad} |`);
+    expect(out).not.toContain("<a");
+    expect(out).not.toContain("href");
+  });
 });

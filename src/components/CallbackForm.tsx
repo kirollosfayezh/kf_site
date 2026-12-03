@@ -4,6 +4,7 @@ import { useWhatsAppLink } from "../hooks/useWhatsAppLink";
 import { trackConversion } from "../lib/conversions";
 import { submitLead } from "../services/leads";
 import { ApiError } from "../services/http";
+import { Honeypot } from "./Honeypot";
 import s from "./CallbackForm.module.css";
 
 /** Digits in any script a phone keyboard produces. */
@@ -44,6 +45,7 @@ export function CallbackForm({ topic, track, id, className }: { topic?: string; 
   const uid = useId();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -67,6 +69,7 @@ export function CallbackForm({ topic, track, id, className }: { topic?: string; 
         lang,
         topic,
         timezone: timezone(),
+        website: website || undefined,
       });
       setStatus("sent");
       // After the API accepted it, as for every other form.
@@ -147,6 +150,7 @@ export function CallbackForm({ topic, track, id, className }: { topic?: string; 
           {status === "sending" ? t("Sending…") : t("Call me back")}
         </button>
       </div>
+      <Honeypot value={website} onChange={setWebsite} />
       {error && (
         <p id={`${uid}-error`} className={s.error} role="alert">
           {t(error)}

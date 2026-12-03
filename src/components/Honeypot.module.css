@@ -1,0 +1,16 @@
+/* Visually clipped, not display:none — a bot that skips hidden fields is
+   the point, and a person can never reach it (tabIndex -1, aria-hidden).
+   Clipped in place rather than parked at left:-9999px: in a right-to-left
+   page an element off the left edge is scrollable overflow, and every
+   Arabic page gained 10,000px of sideways scroll. Out of the flow, so it
+   takes no room in the form and no gap in a grid or flex row. */
+.hp {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}

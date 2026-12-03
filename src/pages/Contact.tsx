@@ -14,6 +14,7 @@ import { submitLead } from "../services/leads";
 import { defaultCountry, guessCountry, readPhone, rememberCountry } from "../lib/phone";
 import { PhoneField } from "../components/PhoneField";
 import { CallbackForm } from "../components/CallbackForm";
+import { Honeypot } from "../components/Honeypot";
 import { BUDGET_BANDS, budgetLabel } from "./home/gulf";
 import { ApiError } from "../services/http";
 import s from "../styles/sections.module.css";
@@ -38,6 +39,7 @@ export function Contact() {
   const { phone, email } = useContactInfo();
   const waLink = useWhatsAppLink();
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -103,6 +105,7 @@ export function Contact() {
         projectType: form.ptype || undefined,
         budget: form.budget || undefined,
         message: form.message,
+        website: website || undefined,
       });
       setSubmitted(true);
       if (phoneState.valid && phoneState.country) rememberCountry(phoneState.country);
@@ -302,6 +305,7 @@ export function Contact() {
                   {errors.message && <span className={c.errorText}>{t("Tell us a little about your project.")}</span>}
                 </label>
 
+                <Honeypot value={website} onChange={setWebsite} />
                 <button type="submit" disabled={submitting} className={`btn btn-primary ${c.submitBtn}`}>
                   {submitting ? t("Sending…") : t("Send Project Request")} <span className="kf-arrow" aria-hidden="true">&rarr;</span>
                 </button>

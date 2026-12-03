@@ -22,6 +22,20 @@ export const LANGUAGE_NAMES: Record<Lang, string> = {
 };
 
 /**
+ * A path that can only mean "on this site".
+ *
+ * A browser reads `//host/x` — and `/\host/x`, backslashes counting as
+ * slashes — as an address on another host. The paths below are often built
+ * from the address bar (the language menu, the legacy `?lang=` redirect), so
+ * `https://<this site>//evil.example` would otherwise come back out as a link
+ * or a redirect to `evil.example`. Any run of leading slashes and backslashes
+ * becomes the single slash it should have been.
+ */
+export function sitePath(path: string): string {
+  return path.replace(/^[/\\]+/, "/");
+}
+
+/**
  * The path a page lives at in a given language. English is the root; every other
  * language gets a prefix — `/ar/services`, `/de/services`.
  *
@@ -34,10 +48,14 @@ export const LANGUAGE_NAMES: Record<Lang, string> = {
  * Worse, a query string does not change which static file is served, so
  * `/?lang=de` returned the *English* prerendered HTML. There was no German page
  * for a crawler to index — the translation only appeared after hydration.
+ *
+ * The result is always a path on this site (see `sitePath`): English adds no
+ * prefix, so without that a `//host` path would be returned as it came.
  */
 export function localePath(lang: Lang, path: string): string {
-  if (lang === "en") return path;
-  const clean = path === "/" ? "" : path;
+  const own = sitePath(path);
+  if (lang === "en") return own;
+  const clean = own === "/" ? "" : own;
   return `/${lang}${clean}`;
 }
 

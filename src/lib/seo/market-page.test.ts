@@ -152,4 +152,9 @@ describe("switchLanguagePath", () => {
     expect(switchLanguagePath("de", "/uae")).toBe("/de");
     expect(switchLanguagePath("fr", "/gulf/")).toBe("/fr");
   });
+  it("keeps the language menu on this site for a path that starts with two slashes", async () => {
+    const { switchLanguagePath } = await import("./market-page.ts");
+    expect(switchLanguagePath("en", "//evil.example")).toBe("/evil.example");
+    expect(switchLanguagePath("fr", "//evil.example/x")).toBe("/fr/evil.example/x");
+  });
 });

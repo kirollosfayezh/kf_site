@@ -52,6 +52,16 @@ export { extractFaq } from "./faq";
 const INLINE = /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
 
 /**
+ * Where a link in a body may point: a web address, an email or a phone
+ * number, an anchor on this page, or a page of this site — a path with one
+ * leading slash, because a browser reads `//host` and `/\host` as another
+ * site. A list of what is allowed rather than of what is not: bodies come from
+ * the CMS, and `javascript:`, `data:` and whatever scheme comes next should
+ * all fail the same way, by not being a link.
+ */
+const LINK_TARGET = /^(?:https?:\/\/|mailto:|tel:|#|\/(?![/\\]))/i;
+
+/**
  * A link to a page of this site. It goes through the router, so `/services/x`
  * inside an Arabic article lands on `/ar/services/x` without a reload — except
  * a country page (`/uae`) in a language it is not written in (German, French):
@@ -90,10 +100,16 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
         continue;
       }
       const [, label, href] = m;
-      const external = /^https?:\/\//.test(href);
+      // Not somewhere a link may point: left as the text that was typed, like
+      // everything else this grammar does not recognise.
+      if (!LINK_TARGET.test(href)) {
+        out.push(part);
+        continue;
+      }
+      const external = /^https?:\/\//i.test(href);
       // A site path goes through the router, so `/services/x` inside an Arabic
       // article lands on `/ar/services/x` without a full page reload.
-      if (href.startsWith("/") && !href.startsWith("//")) {
+      if (href.startsWith("/")) {
         out.push(
           <SiteLink key={key} href={href}>
             {label}
