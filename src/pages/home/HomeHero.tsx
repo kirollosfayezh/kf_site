@@ -12,7 +12,10 @@ import { HomeHeroVideo } from "./HomeHeroVideo";
  */
 function heroHeadline(t: (key: string) => string) {
   const lines = t("Custom software,\nfrom idea to *working product.*").split("\n");
-  return lines.map((line, i) => (
+  // A space between the lines: they render as blocks, but search engines and
+  // screen readers read the text, and without it Google saw "software,from".
+  return lines.flatMap((line, i) => [
+    i > 0 ? " " : null,
     <span key={line} className={h.heroLine} style={{ animationDelay: `${80 + i * 90}ms` }}>
       {line.split(/\*([^*]+)\*/).map((part, j) =>
         j % 2 === 1 ? (
@@ -23,8 +26,8 @@ function heroHeadline(t: (key: string) => string) {
           part
         ),
       )}
-    </span>
-  ));
+    </span>,
+  ]);
 }
 
 /**
