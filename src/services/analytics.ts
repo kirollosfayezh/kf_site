@@ -180,7 +180,8 @@ function referrer(): string | undefined {
 
 function send(events: QueuedEvent[]): void {
   if (events.length === 0) return;
-  const url = `${API_BASE}/analytics/events`;
+  // Neutral path on purpose: blockers drop any URL with "analytics/events" (see kf_backend app.ts).
+  const url = `${API_BASE}/kfs`;
   const payload = JSON.stringify({ events });
 
   // sendBeacon survives the page being closed, which plain fetch does not.
