@@ -1,0 +1,97 @@
+/* /about. Keyframes are local: CSS modules rename animation names, so a
+   global keyframe would not resolve here. */
+
+/* ---- Hero h1: the words rise out of their masks as the hero fades in ------
+   Keyed to the hero's own reveal (`.kf-in` on the Reveal wrapper), so the
+   rise plays when the text is actually shown, not while it is still at
+   opacity 0. Transform only; under reduced motion nothing moves. The h1's
+   own slide-up is switched off so the words are the only motion. */
+@keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+.rise :global(.kf-w),
+.words :global(.kf-w) { padding-top: .1em; margin-top: -.1em; }
+@media (prefers-reduced-motion: no-preference) {
+  h1.rise { animation: none; }
+  :global(.kf-in) .rise :global(.kf-wi) {
+    animation: rise .9s cubic-bezier(.23, 1, .32, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
+
+/* ---- Facts tables (identity, working abroad) ------------------------------
+   A definition table: label column, value column, one fact per row between
+   hairlines. Labels keep the site's mono label style (caseFactLabel). */
+.facts {
+  margin-top: 30px;
+  border-top: 1px solid var(--border);
+}
+.fact {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.label { margin: 0; line-height: 1.6; }
+.value {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--text);
+}
+/* A Latin-only value carries dir="ltr", which would push it to the far left
+   of its cell on an Arabic page; keep it beside its label instead. */
+:root[dir="rtl"] .value[dir] { text-align: right; }
+.factMedia { align-items: center; }
+.logo {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  object-fit: cover;
+}
+
+/* Quiet links: body colour, an underline and the brand colour only on hover
+   and keyboard focus. */
+.plain a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color .2s, text-decoration-color .2s;
+}
+.plain a:hover,
+.plain a:focus-visible {
+  color: var(--brand-text);
+  text-decoration-color: currentColor;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-weight: 500;
+}
+.links a { white-space: nowrap; }
+
+/* The one accent in the table: the official website. */
+.accent a {
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color .2s;
+}
+.accent a:hover,
+.accent a:focus-visible { color: var(--brand-text); text-decoration-color: currentColor; }
+
+@media (max-width: 640px) {
+  .fact { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 14px 0; }
+  .factMedia { align-items: start; }
+}
+
+/* Card grids the scene pops in (a hook for About.tsx; no styles of its own). */
+.pop { --pop: 1; }

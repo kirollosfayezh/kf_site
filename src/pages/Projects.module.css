@@ -1,0 +1,75 @@
+/* Project status in the cursor's language ("One Live Line"): a solid cursor
+   for shipped client work, a hollow one for concept demos. Sits on the photo,
+   so it uses the same solid dark chip as the category tag. */
+.status {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 9px;
+  border-radius: var(--r-full);
+  border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(10, 10, 13, .72);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  line-height: 1;
+}
+/* The two cursors share one box: wider and taller than a text caret, so the
+   hollow one's outline reads at label size. Sized, never scaled. */
+.status .solid,
+.status .hollow {
+  width: 1.05em;
+  height: .42em;
+  margin: 0;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+.status .hollow {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  background: transparent;
+  border: 1.5px solid #FC6D3A;
+}
+
+@media (max-width: 639px) {
+  .status { top: 10px; inset-inline-end: 10px; padding: 4px 8px 4px 7px; gap: 6px; font-size: 9.5px; }
+}
+
+/* ---- Hero h1: the words rise out of their masks as the hero fades in ------
+   Keyed to the hero's own reveal (`.kf-in` on the Reveal wrapper), so the
+   rise plays when the text is actually shown. Transform only; under reduced
+   motion nothing moves. The h1's own slide-up is switched off so the words
+   are the only motion. Keyframes are local (CSS modules rename them). */
+@keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+.rise :global(.kf-w) { padding-top: .1em; margin-top: -.1em; }
+@media (prefers-reduced-motion: no-preference) {
+  h1.rise { animation: none; }
+  :global(.kf-in) .rise :global(.kf-wi) {
+    animation: rise .9s cubic-bezier(.23, 1, .32, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
+
+/* ---- Depth (GSAP, Projects.tsx) -------------------------------------------
+   The wrapper is the grid item: the scene tilts it in, and the card inside
+   fills it so rows keep equal heights. */
+.depth { display: flex; flex-direction: column; }
+.depth > * { flex: 1 1 auto; }
+
+/* Photo parallax: full-bleed photos only (a single photo, or a gallery
+   slide's photo), never a screenshot in a device frame, the dots or the
+   labels. Scaled up so the drift never shows an edge; the frame (cardMedia)
+   already clips. --py is scrubbed by the scene, 0 until it arrives. */
+@media (prefers-reduced-motion: no-preference) {
+  .media > img,
+  .media > [role="group"] > div > div > img {
+    transform: translateY(calc(var(--py, 0) * 1%)) scale(1.18);
+  }
+}

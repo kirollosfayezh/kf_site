@@ -10,6 +10,7 @@ import { HomeCorridor } from "./HomeCorridor";
 import c from "./HomeCorridor.module.css";
 import s from "../../styles/sections.module.css";
 import h from "../Home.module.css";
+import { SplitWords } from "../../components/SplitWords";
 import type { ContentItem } from "../../services/api-types";
 
 /**
@@ -43,7 +44,9 @@ export function HomeProjects({ projects }: { projects: ContentItem[] | null }) {
       <Reveal>
         <HomeCorridor>
           <span className="kf-label">{t("Selected work")}</span>
-          <h2 className={s.h2}>{t("From ideas to real products.")}</h2>
+          <h2 className={s.h2}>
+            <SplitWords text={t("From ideas to real products.")} />
+          </h2>
           <Link to="/projects" className={s.viewAll} data-track="home.projects.view-all">
             {t("View all projects")} <span className="kf-arrow" aria-hidden="true">&rarr;</span>
           </Link>

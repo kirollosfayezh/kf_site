@@ -3,6 +3,7 @@ import { useI18n } from "../../lib/i18n";
 import { HERO_LEDE } from "../../lib/brand-copy";
 import h from "../Home.module.css";
 import { HomeHeroVideo } from "./HomeHeroVideo";
+import { Caret } from "../../components/Caret";
 
 /**
  * The hero headline, translated. The dictionary value carries `\n` for the
@@ -17,15 +18,30 @@ function heroHeadline(t: (key: string) => string) {
   return lines.flatMap((line, i) => [
     i > 0 ? " " : null,
     <span key={line} className={h.heroLine} style={{ animationDelay: `${80 + i * 90}ms` }}>
-      {line.split(/\*([^*]+)\*/).map((part, j) =>
-        j % 2 === 1 ? (
+      {line.split(/\*([^*]+)\*/).map((part, j, parts) => {
+        // The live cursor from the logo ends the claim ("working product_").
+        // It is glued to the last word so it never wraps onto a line alone.
+        const last = i === lines.length - 1 && j === parts.length - 1 - (parts[parts.length - 1] === "" ? 1 : 0);
+        const cut = last ? part.lastIndexOf(" ") + 1 : part.length;
+        const body = (
+          <>
+            {part.slice(0, cut)}
+            {last && (
+              <span className={h.heroTail}>
+                {part.slice(cut)}
+                <Caret className={h.heroCaret} />
+              </span>
+            )}
+          </>
+        );
+        return j % 2 === 1 ? (
           <em key={j} className="gradient-text">
-            {part}
+            {body}
           </em>
         ) : (
-          part
-        ),
-      )}
+          <span key={j}>{body}</span>
+        );
+      })}
     </span>,
   ]);
 }
@@ -64,6 +80,9 @@ export function HomeHero() {
 
         <HomeHeroVideo />
       </div>
+      {/* As you scroll away, the cursor's line draws across the bottom of the
+          hero and hands over to the ribbons below. */}
+      <span className={`kf-rail ${h.heroRail}`} aria-hidden="true" />
 
     </section>
   );

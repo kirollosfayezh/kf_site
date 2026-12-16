@@ -2,6 +2,7 @@ import { useI18n } from "../../lib/i18n";
 import { Reveal } from "../../components/Reveal";
 import s from "../../styles/sections.module.css";
 import h from "../Home.module.css";
+import { SplitWords } from "../../components/SplitWords";
 import { INCLUDED } from "./data";
 
 /** 24px stroke icons, drawn in currentColor so they follow the theme. */
@@ -27,7 +28,9 @@ export function HomeIncluded() {
       <Reveal className={s.head}>
         <div className={s.headText}>
           <span className="kf-label">{t("What you get")}</span>
-          <h2 className={s.h2}>{t("Everything your project needs, included.")}</h2>
+          <h2 className={s.h2}>
+            <SplitWords text={t("Everything your project needs, included.")} />
+          </h2>
         </div>
       </Reveal>
       <Reveal as="ul" className={h.included}>

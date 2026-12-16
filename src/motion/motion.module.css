@@ -1,0 +1,136 @@
+/*
+ * The site-wide motion layer ("One Live Line"): the logo's gradient "_"
+ * cursor, the page curtain and the tap ripple. Transform/opacity only.
+ * Every element here is created on the client after GSAP has loaded and
+ * never under prefers-reduced-motion.
+ */
+.cursor,
+.curtain,
+.ripple {
+  --kf-line: linear-gradient(90deg, #F80F85, #FC6D3A 55%, #FFCA4D);
+}
+
+/* ---------- cursor: the "_" that follows the pointer ---------- */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  /* Above the nav, menus and FAB (≤ 81), below the promo dialog (95). */
+  z-index: 90;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity .2s ease;
+  will-change: transform;
+}
+.cursor[data-hidden="true"] { opacity: 0; }
+
+.pill,
+.ring,
+.chip {
+  position: absolute;
+  transition:
+    transform .32s cubic-bezier(.22, 1, .36, 1),
+    opacity .2s ease;
+}
+
+/* Sits just below-right of the native arrow, like the logo's underscore. */
+.pill {
+  left: 8px;
+  top: 20px;
+  width: 22px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--kf-line);
+  transform-origin: left center;
+}
+
+/* A 36px gradient outline around the pointer. */
+.ring {
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: var(--kf-line);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transform: scale(.4);
+}
+
+.chip {
+  left: 12px;
+  top: 17px;
+  height: 28px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--kf-line);
+  color: #0A0A0D;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(.5, .25);
+  transform-origin: left top;
+}
+
+.cursor[data-state="ring"] .pill,
+.cursor[data-state="label"] .pill { opacity: 0; transform: scaleX(1.6); }
+.cursor[data-state="ring"] .ring { opacity: 1; transform: scale(1); }
+.cursor[data-state="label"] .chip { opacity: 1; transform: none; }
+
+@media not all and (hover: hover) and (pointer: fine) {
+  .cursor { display: none; }
+}
+
+/* ---------- curtain: the page transition ---------- */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #0A0A0D;
+  color: #fff;
+  visibility: hidden;
+  clip-path: inset(100% 0% 0% 0%);
+}
+.curtainLogo {
+  display: block;
+  opacity: 0;
+  direction: ltr;
+}
+
+/* ---------- tap ripple (touch) ---------- */
+.ripple {
+  position: fixed;
+  width: 80px;
+  height: 80px;
+  margin: -40px 0 0 -40px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1001;
+}
+.ripple::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--kf-line);
+  opacity: .35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor,
+  .ripple { display: none; }
+}

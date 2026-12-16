@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useI18n } from "../../lib/i18n";
 import { Reveal } from "../../components/Reveal";
+import { SplitWords } from "../../components/SplitWords";
 import s from "../../styles/sections.module.css";
 
 /** The FAQ accordion. Every answer is in the DOM (hidden until opened) so crawlers read it. */
@@ -12,7 +13,9 @@ export function HomeFaq({ items }: { items: { q: string; a: string }[] }) {
     <section className={s.sectionNarrow}>
       <Reveal className={s.headCenter}>
         <span className={s.eyebrow}>{t("// FAQ")}</span>
-        <h2 className={s.h2sm}>{t("Questions, answered.")}</h2>
+        <h2 className={s.h2sm}>
+            <SplitWords text={t("Questions, answered.")} />
+          </h2>
       </Reveal>
       <div className={s.faqList}>
         {items.map((f, i) => (

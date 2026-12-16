@@ -3,6 +3,8 @@ import { useI18n } from "../../lib/i18n";
 import { Reveal } from "../../components/Reveal";
 import s from "../../styles/sections.module.css";
 import h from "../Home.module.css";
+import { Caret } from "../../components/Caret";
+import { SplitWords } from "../../components/SplitWords";
 import { VALUES } from "./data";
 
 /**
@@ -27,14 +29,19 @@ export function HomeWhy({ waLink }: { waLink: string }) {
             decoding="async"
           />
           <span className={h.founderCaption}>
-            <b>{t("Kirollos Fayez")}</b>
+            <b>
+              {t("Kirollos Fayez")}
+              <Caret still />
+            </b>
             <span>{t("Founder & lead engineer")}</span>
           </span>
         </Reveal>
         <div>
           <Reveal>
             <span className="kf-label">{t("Why KF Tech")}</span>
-            <h2 className={s.h2}>{t("We don't just write code. We build products.")}</h2>
+            <h2 className={s.h2}>
+            <SplitWords text={t("We don't just write code. We build products.")} />
+          </h2>
             <p className={s.lede}>
               {t("An independent software studio in Cairo. You talk to the people who build your product — from the first call to support after launch.")}
             </p>

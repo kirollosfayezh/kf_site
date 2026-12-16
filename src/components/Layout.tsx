@@ -6,6 +6,10 @@ import { Footer } from "./Footer";
 import { useSmoothScroll } from "../lib/smooth-scroll";
 import { RouteSeo } from "./Seo";
 import { useI18n } from "../lib/i18n";
+import { Cursor } from "../motion/Cursor";
+import { Magnetic } from "../motion/Magnetic";
+import { Curtain } from "../motion/Curtain";
+import { TapRipple } from "../motion/TapRipple";
 // import { lazyWithReload } from "../lib/chunk-reload"; // live chat (hidden, see below)
 
 /*
@@ -88,6 +92,12 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      {/* The site-wide motion layer: client-only, after GSAP has loaded,
+          never under reduced motion (see src/motion). */}
+      <Cursor />
+      <Magnetic />
+      <TapRipple />
+      <Curtain />
       {/* Live chat (hidden):
       {chatReady && (
         <Suspense fallback={null}>

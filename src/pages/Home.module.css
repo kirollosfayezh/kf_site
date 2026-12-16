@@ -70,6 +70,26 @@
 .heroLine { display: block; animation: heroLine .9s cubic-bezier(.22, 1, .36, 1) both; }
 .heroLine em { font-style: normal; padding-bottom: .06em; }
 @keyframes heroLine { 0% { transform: translateY(.35em); } 100% { transform: none; } }
+/* The cursor sits on the baseline after the last word, like the logo's. It
+   starts blinking once the line has landed. */
+.heroTail { white-space: nowrap; }
+.heroCaret { animation-delay: .9s; }
+@keyframes railX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes railY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes up { 0% { opacity: 0; transform: translateY(18px); } 100% { opacity: 1; transform: none; } }
+/* The cursor's line: drawn by the first 45% of a screen of scrolling. Fully
+   drawn where scroll timelines are not supported. */
+.heroRail {
+  position: absolute;
+  inset-inline: clamp(16px, 4vw, 64px);
+  bottom: 40px;
+  opacity: .9;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .heroRail { animation: railX linear both; animation-timeline: scroll(root); animation-range: 0 45vh; }
+  }
+}
 
 .heroLede {
   margin-top: 26px;
@@ -188,6 +208,51 @@
 :global(html[dir="rtl"]) .ribbonClient:hover :global(.kf-arrow) { transform: scaleX(-1) translateX(3px); }
 
 /* -------------------------------------------------------------- services -- */
+/* ------------------------------------------------- services, as an index --
+ * One row per service: number, the name set large, one line, an arrow. The
+ * live cursor parks after the name of the active row and the row's rule draws
+ * in under it. Active = :hover / :focus-visible on desktop, [data-active] (the
+ * row crossing the middle of the screen) on touch. */
+.idx { list-style: none; border-top: 1px solid var(--border); overflow-x: clip; overflow-clip-margin: 24px; }
+.idxItem { position: relative; }
+.idx:global(.kf-in) .idxItem { animation: up .6s cubic-bezier(.2, .8, .2, 1) both; }
+.idxRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) minmax(0, 340px) 28px;
+  align-items: center;
+  gap: 24px;
+  padding-block: clamp(18px, 2.2vw, 26px);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.idxNo { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .1em; color: var(--text3); transition: color .2s; }
+.idxTitle {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(26px, 3.4vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -.03em;
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+}
+.idxCaret { opacity: 0; transform: translateX(-.25em); transition: opacity .16s, transform .32s cubic-bezier(.2, .8, .2, 1); }
+:global(html[dir="rtl"]) .idxCaret { transform: translateX(.25em); }
+.idxDesc { color: var(--text2); font-size: var(--fs-ui); line-height: 1.5; transition: color .2s; }
+.idxArrow { justify-self: end; color: var(--text3); transition: transform .32s cubic-bezier(.2, .8, .2, 1), color .2s; }
+:global(html[dir="rtl"]) .idxArrow { transform: scaleX(-1); }
+.idxRule { position: absolute; inset-inline: 0; bottom: -1px; transform: scaleX(0); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.idxRow:hover .idxTitle, .idxRow:focus-visible .idxTitle, .idxItem[data-active] .idxTitle { transform: translateX(.22em); }
+:global(html[dir="rtl"]) .idxRow:hover .idxTitle,
+:global(html[dir="rtl"]) .idxRow:focus-visible .idxTitle,
+:global(html[dir="rtl"]) .idxItem[data-active] .idxTitle { transform: translateX(-.22em); }
+.idxRow:hover .idxCaret, .idxRow:focus-visible .idxCaret, .idxItem[data-active] .idxCaret { opacity: 1; transform: none; }
+.idxRow:hover .idxRule, .idxRow:focus-visible .idxRule, .idxItem[data-active] .idxRule { transform: scaleX(1); }
+.idxRow:hover .idxNo, .idxItem[data-active] .idxNo { color: var(--brand-text); }
+.idxRow:hover .idxDesc, .idxItem[data-active] .idxDesc { color: var(--text); }
+.idxRow:hover .idxArrow, .idxRow:focus-visible .idxArrow { color: var(--text); transform: translateX(4px); }
+:global(html[dir="rtl"]) .idxRow:hover .idxArrow,
+:global(html[dir="rtl"]) .idxRow:focus-visible .idxArrow { transform: scaleX(-1) translateX(4px); }
+
 .svcGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .svcCard {
   position: relative;
@@ -289,6 +354,55 @@
 .workDesc { color: var(--text2); font-size: var(--fs-ui); line-height: 1.6; flex: 1; }
 
 /* --------------------------------------------------------------- process -- */
+/*
+ * The process line. A grey track behind the numbers; on it, the gradient rail
+ * and a head box as wide as the track whose inline-end carries the cursor.
+ * Moving the head box from -100% to 0 walks the cursor along the track with
+ * transform only. Rail, head and each number's fill share one view timeline
+ * (--kfsteps): the line starts once the row is fully on screen and is drawn
+ * by the time it reaches the middle; stage i fills at --at (0–50%).
+ */
+.stepsWrap { position: relative; view-timeline: --kfsteps block; }
+.stepsTrack {
+  position: absolute;
+  top: 22px;
+  inset-inline: 22px;
+  height: 2px;
+  background: var(--border);
+  border-radius: 999px;
+  z-index: 0;
+}
+.stepsFill { position: absolute; inset: 0; transform: scaleX(0); transition: transform 1.6s .2s cubic-bezier(.65, 0, .35, 1); }
+.stepsWrap:global(.kf-in) .stepsFill { transform: scaleX(1); }
+.stepsHead { position: absolute; inset: 0; display: none; justify-content: flex-end; align-items: center; font-size: 44px; line-height: 0; }
+.stepsCaret { margin: 0; transform: translateY(-.02em); }
+.stepNo::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: var(--brand-gradient);
+  transform: scale(0);
+  z-index: -1;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1101px) {
+    .stepsFill { transition: none; animation: railX linear both; animation-timeline: --kfsteps; animation-range: contain 0% contain 50%; }
+    .stepsHead { display: flex; animation: walk linear both; animation-timeline: --kfsteps; animation-range: contain 0% contain 50%; }
+    :global(html[dir="rtl"]) .stepsHead { animation-name: walkRtl; }
+    .stepNo::before { animation: fillNo linear both; animation-timeline: --kfsteps; animation-range: contain var(--at) contain calc(var(--at) + 4%); }
+    .stepNo { animation: inkNo linear both; animation-timeline: --kfsteps; animation-range: contain var(--at) contain calc(var(--at) + 4%); }
+  }
+}
+/* With GSAP loaded (desktop), one pinned timeline drives the process line
+   instead of the CSS view timeline: these switch the CSS version off. */
+.stepsGsap .stepsFill, .stepsGsap .stepsHead, .stepsGsap .stepNo, .stepsGsap .step { animation: none !important; transition: none !important; }
+.stepsGsap .stepsHead { display: flex; }
+.stepsGsap .stepNo::before { animation: none !important; transform: scale(var(--fill, 0)); }
+@keyframes walk { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes walkRtl { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes fillNo { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes inkNo { from { color: var(--text); border-color: var(--bstrong); } to { color: #0A0A0D; border-color: transparent; } }
 .steps {
   list-style: none;
   position: relative;
@@ -296,32 +410,11 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
 }
-/* The rail behind the numbers fills left to right when the row reveals. */
-.steps::before {
-  content: "";
-  position: absolute;
-  top: 22px;
-  inset-inline: 22px;
-  height: 2px;
-  background: var(--border);
-}
-.steps::after {
-  content: "";
-  position: absolute;
-  top: 22px;
-  inset-inline: 22px;
-  height: 2px;
-  background: var(--brand-gradient);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 1.6s .2s cubic-bezier(.65, 0, .35, 1);
-}
-:global(html[dir="rtl"]) .steps::after { transform-origin: right; }
-.steps:global(.kf-in)::after { transform: scaleX(1); }
 .step { position: relative; animation: none; }
-.steps:global(.kf-in) .step { animation: kfUp .7s cubic-bezier(.22, 1, .36, 1) both; }
+.stepsWrap:global(.kf-in) .step { animation: up .7s cubic-bezier(.22, 1, .36, 1) both; }
 .stepNo {
   position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   width: 46px;
@@ -517,7 +610,7 @@
 @media (max-width: 1100px) {
   .svcGrid, .included { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 32px; }
-  .steps::before, .steps::after { display: none; }
+  .stepsTrack { display: none; }
 }
 @media (max-width: 960px) {
   .heroInner { grid-template-columns: minmax(0, 1fr); }
@@ -638,9 +731,29 @@
   .aiRecipeTag { display: none; }
 }
 
+/* The index on narrow screens: number, name and arrow on one line, the
+   summary under the name, one line long. Still one tap target per row. */
+@media (max-width: 900px) {
+  .idxRow { grid-template-columns: 34px minmax(0, 1fr) 20px; row-gap: 4px; column-gap: 12px; }
+  .idxNo { grid-row: 1; }
+  .idxTitle { grid-row: 1; grid-column: 2; font-size: clamp(22px, 6.4vw, 34px); }
+  .idxArrow { grid-row: 1; grid-column: 3; }
+  .idxDesc {
+    grid-row: 2;
+    grid-column: 2 / 4;
+    font-size: 13px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ribbonTrack, .heroLine, .heroLede, .heroActions, .heroVideo, .aiStep { animation: none !important; }
-  .steps::after { transform: scaleX(1); transition: none; }
+  .ribbonTrack, .heroLine, .heroLede, .heroActions, .heroVideo, .aiStep, .idxItem { animation: none !important; }
+  .idxTitle, .idxCaret, .idxRule, .idxArrow { transition: none !important; }
+  .stepsFill { transform: scaleX(1); transition: none; }
   .browserScreen :global(img) { transition: none; }
 }
 

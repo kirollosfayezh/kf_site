@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useHomeMotion } from "./home/useHomeMotion";
 import { useI18n } from "../lib/i18n";
 import { useFaqSchema } from "../components/Seo";
 import { pick } from "../lib/content-helpers";
@@ -27,6 +28,8 @@ import { HomeFinalCta } from "./home/HomeFinalCta";
 export function Home() {
   const { t, lang } = useI18n();
   const waLink = useWhatsAppLink();
+  const rootRef = useRef<HTMLDivElement>(null);
+  useHomeMotion(rootRef);
 
   const services = useContentList("services");
   const solutions = useContentList("solutions");
@@ -44,7 +47,7 @@ export function Home() {
   useFaqSchema(faqItems);
 
   return (
-    <div>
+    <div ref={rootRef}>
       <HomeHero />
       <HomeRibbons projects={projects.data} />
       <HomeServices services={services.data} />

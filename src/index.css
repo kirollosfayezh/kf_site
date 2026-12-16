@@ -356,6 +356,52 @@ html[dir="rtl"] .btn:hover .kf-arrow { transform: scaleX(-1) translateX(3px); }
   * { scroll-behavior: auto !important; }
 }
 
+/* ------------------------------------------------------- the live cursor --
+ * Concept "One Live Line" (Dec 2026): the gradient "_" of the kf_ logo is the
+ * site's motion system. It blinks after a headline, rides the process rail,
+ * parks under the row you are on, follows you through the contact form and
+ * blinks next to the last call to action. One line: idea to product, one team.
+ *
+ * The cursor is an inline pill sized in em; it never scales on X (round caps
+ * would turn into ellipses) — anything that "stretches" hands off to a rail.
+ * Transform and opacity only. */
+.kf-caret {
+  display: inline-block;
+  width: .44em;
+  height: .13em;
+  margin-inline-start: .14em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F80F85, #FC6D3A 55%, #FFCA4D);
+  vertical-align: baseline;
+  flex: none;
+}
+:root[dir="rtl"] .kf-caret { background: linear-gradient(270deg, #F80F85, #FC6D3A 55%, #FFCA4D); }
+.kf-caret--blink { animation: kfBlink 1.06s steps(1) 3; }
+.kf-caret--live[data-on] { animation: kfBlink 1.06s steps(1) infinite; }
+@keyframes kfBlink { 50% { opacity: 0; } }
+
+/* A rail: the cursor's line, drawn from the start side. Without scroll-driven
+   animation support (or with reduced motion) it is simply fully drawn. */
+.kf-rail {
+  display: block;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F80F85, #FC6D3A 55%, #FFCA4D);
+  transform-origin: left center;
+}
+:root[dir="rtl"] .kf-rail { transform-origin: right center; background: linear-gradient(270deg, #F80F85, #FC6D3A 55%, #FFCA4D); }
+@keyframes kfRailX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes kfRailY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .kf-rail--view { animation: kfRailX linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kf-caret, .kf-caret--live[data-on] { animation: none !important; }
+}
+
 /* Matches the original export exactly: the desktop nav and the "Let's Build"
    CTA are visible above 1010px, the hamburger only at or below it. These carry
    `!important` in both directions because the elements they are applied to also
@@ -561,3 +607,8 @@ html[dir="rtl"] .kf-arrow { transform: scaleX(-1); display: inline-block; }
 @media (max-width: 700px) {
   .kf-prose { font-size: var(--fs-body); }
 }
+
+/* Split headlines (components/SplitWords.tsx): one clip mask per word. The
+   bottom padding keeps descenders and Arabic marks inside the mask. */
+.kf-w { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.kf-wi { display: inline-block; will-change: transform; }

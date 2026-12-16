@@ -1,0 +1,57 @@
+/* /services as a command menu ("One Live Line"): the cursor parks after the
+   title of the row you are on and a rail draws under it. Hover and keyboard
+   focus on desktop; `data-active` (useCenterActive) on touch screens. */
+.caret {
+  opacity: 0;
+  transform: translateX(-.3em);
+  transition: opacity .16s cubic-bezier(.2, .8, .2, 1), transform .16s cubic-bezier(.2, .8, .2, 1);
+}
+:root[dir="rtl"] .caret { transform: translateX(.3em); }
+.row:hover .caret,
+.row:focus-within .caret,
+.row[data-active] .caret { opacity: 1; transform: none; }
+
+.rail {
+  position: absolute;
+  inset-inline: 28px;
+  bottom: 16px;
+  z-index: 1;
+  transform: scaleX(0);
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+  pointer-events: none;
+}
+.row:hover .rail,
+.row:focus-within .rail,
+.row[data-active] .rail { transform: scaleX(1); }
+
+@media (max-width: 640px) {
+  .rail { inset-inline: 20px; bottom: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret, .rail { transition: none; }
+}
+
+/* ---- Hero h1: the words rise out of their masks as the hero fades in ------
+   Keyed to the hero's own reveal (`.kf-in` on the Reveal wrapper), so the
+   rise plays when the text is actually shown. Transform only; under reduced
+   motion nothing moves. The h1's own slide-up is switched off so the words
+   are the only motion. Keyframes are local (CSS modules rename them). */
+@keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+.rise :global(.kf-w) { padding-top: .1em; margin-top: -.1em; }
+@media (prefers-reduced-motion: no-preference) {
+  h1.rise { animation: none; }
+  :global(.kf-in) .rise :global(.kf-wi) {
+    animation: rise .9s cubic-bezier(.23, 1, .32, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
+
+/* ---- Rows sliding in (GSAP, Services.tsx) ---------------------------------
+   The slot is the grid item and the thing that moves; the card fills it.
+   The list clips sideways so a row coming in from the edge never makes the
+   page scroll horizontally (clip, not hidden: no scroll container, and the
+   vertical hover glow is untouched). */
+.stage { overflow-x: clip; }
+.slot { display: flex; flex-direction: column; }
+.slot > * { flex: 1 1 auto; }

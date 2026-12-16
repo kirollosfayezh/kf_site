@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import type { CountryCode } from "libphonenumber-js/max";
 import { useI18n } from "../lib/i18n";
@@ -15,10 +15,13 @@ import { defaultCountry, guessCountry, readPhone, rememberCountry } from "../lib
 import { PhoneField } from "../components/PhoneField";
 import { CallbackForm } from "../components/CallbackForm";
 import { Honeypot } from "../components/Honeypot";
+import { Caret } from "../components/Caret";
+import { useScene } from "../motion/gsap";
 import { BUDGET_BANDS, budgetLabel } from "./home/gulf";
 import { ApiError } from "../services/http";
 import s from "../styles/sections.module.css";
 import c from "./Contact.module.css";
+import cl from "./ContactCursor.module.css";
 
 const PROJECT_TYPES = ["Custom software", "Website / web app", "Mobile application", "Business system / POS", "Automation / AI", "Other"];
 
@@ -33,6 +36,30 @@ interface FormState {
 }
 
 const EMPTY: FormState = { name: "", company: "", email: "", phone: "", ptype: "", budget: "", message: "" };
+
+/**
+ * The h1 as word masks (the SplitWords markup: `.kf-w > .kf-wi`), each word
+ * carrying its index as `--i` for the CSS stagger in ContactCursor.module.css.
+ * The cursor rides inside the last word's line so it never wraps alone.
+ */
+function RiseWords({ text }: { text: string }) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <span className="kf-split">
+      {words.map((w, i) => {
+        const last = i === words.length - 1;
+        return (
+          <span key={i} style={last ? { whiteSpace: "nowrap" } : undefined}>
+            <span className="kf-w">
+              <span className="kf-wi" style={{ "--i": i } as CSSProperties}>{w}</span>
+            </span>
+            {last ? <Caret /> : " "}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
 
 export function Contact() {
   const { t, lang } = useI18n();
@@ -119,6 +146,25 @@ export function Contact() {
     }
   }
 
+  // Motion (GSAP, after idle; nothing under reduced motion): the ways to
+  // reach us pop in one after another when they scroll into view. Transform
+  // only, so nothing is ever hidden; left alone if already on screen when
+  // the layer arrives, and cleared afterwards so hover styles own the cards.
+  const cardsRef = useRef<HTMLDivElement>(null);
+  useScene(cardsRef, ({ gsap, ScrollTrigger }, root) => {
+    if (root.getBoundingClientRect().top < window.innerHeight) return;
+    const cards = root.children;
+    // The turn mirrors in Arabic, like everything else that has a side.
+    const from = { y: 30, rotate: document.documentElement.dir === "rtl" ? 2 : -2 };
+    const tween = gsap.fromTo(
+      cards,
+      from,
+      { y: 0, rotate: 0, duration: 0.7, stagger: 0.08, ease: "back.out(1.6)", clearProps: "transform", paused: true, immediateRender: false },
+    );
+    ScrollTrigger.create({ trigger: root, start: "top bottom+=160", once: true, onEnter: () => void gsap.set(cards, from) });
+    ScrollTrigger.create({ trigger: root, start: "top 88%", once: true, onEnter: () => void tween.play() });
+  }, [lang]);
+
   return (
     <div>
       <section className={s.pageHero}>
@@ -128,14 +174,16 @@ export function Contact() {
             <nav aria-label={t("Breadcrumb")} className={s.breadcrumb}>
               <Link to="/" style={{ color: "var(--text3)" }}>{t("Home")}</Link> / <span style={{ color: "var(--brand-text)" }}>{t("Contact")}</span>
             </nav>
-            <h1 className={s.pageTitle}>{t("Tell us about your project.")}</h1>
+            <h1 className={`${s.pageTitle} ${cl.rise}`}>
+              <RiseWords text={t("Tell us about your project.")} />
+            </h1>
             <p className={s.pageLede}>{t("Share a few details and we'll get back to you with next steps — usually within one business day (Sunday–Thursday, Cairo time). Prefer to talk now? Reach us directly.")}</p>
 
             {/* First on the page: the offer popup and most "Get a quote"
                 buttons lead here, and a number is all most visitors leave. */}
             <CallbackForm track="contact.callback" />
 
-            <div className={c.contactCards}>
+            <div ref={cardsRef} className={c.contactCards}>
               <a href={waLink} target="_blank" rel="noopener noreferrer" className={c.contactCard} data-track="contact.whatsapp">
                 <span className={c.contactIcon} style={{ background: "rgba(37,211,102,.14)" }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366">
@@ -200,8 +248,8 @@ export function Contact() {
             ) : (
               <>
                 <div className={c.fieldsGrid}>
-                  <label className={c.field}>
-                    <span className={c.fieldLabel}>{t("Name *")}</span>
+                  <label className={`${c.field} ${cl.field}`}>
+                    <span className={c.fieldLabel}>{t("Name *")}<Caret still className={cl.caret} /></span>
                     <input
                       name="name"
                       type="text"
@@ -211,10 +259,11 @@ export function Contact() {
                       placeholder={t("Your name")}
                       className={`${c.input} ${errors.name ? c.inputInvalid : ""}`}
                     />
+                    <span className={`kf-rail ${cl.rail}`} aria-hidden="true" />
                     {errors.name && <span className={c.errorText}>{t("Please enter your name.")}</span>}
                   </label>
-                  <label className={c.field}>
-                    <span className={c.fieldLabel}>{t("Company")}</span>
+                  <label className={`${c.field} ${cl.field}`}>
+                    <span className={c.fieldLabel}>{t("Company")}<Caret still className={cl.caret} /></span>
                     <input
                       name="company"
                       type="text"
@@ -223,9 +272,10 @@ export function Contact() {
                       placeholder={t("Optional")}
                       className={c.input}
                     />
+                    <span className={`kf-rail ${cl.rail}`} aria-hidden="true" />
                   </label>
-                  <label className={c.field}>
-                    <span className={c.fieldLabel}>{t("Email")}</span>
+                  <label className={`${c.field} ${cl.field}`}>
+                    <span className={c.fieldLabel}>{t("Email")}<Caret still className={cl.caret} /></span>
                     <input
                       name="email"
                       type="email"
@@ -235,13 +285,14 @@ export function Contact() {
                       placeholder="you@company.com"
                       className={`${c.input} ${errors.email ? c.inputInvalid : ""}`}
                     />
+                    <span className={`kf-rail ${cl.rail}`} aria-hidden="true" />
                     {errors.email && (
                       <span className={c.errorText}>{t(form.email.trim() ? "Enter a valid email." : "Enter an email or a phone number.")}</span>
                     )}
                   </label>
                   {/* The booking page's phone control: the country is guessed,
                       and the number is checked against its numbering plan. */}
-                  <div className={c.phoneCell}>
+                  <div className={`${c.phoneCell} ${cl.phone}`}>
                     <PhoneField
                       id="kf-contact-phone"
                       size="lg"
@@ -271,28 +322,30 @@ export function Contact() {
                       }}
                     />
                   </div>
-                  <label className={c.field}>
-                    <span className={c.fieldLabel}>{t("Project type")}</span>
+                  <label className={`${c.field} ${cl.field}`}>
+                    <span className={c.fieldLabel}>{t("Project type")}<Caret still className={cl.caret} /></span>
                     <select name="ptype" value={form.ptype} onChange={(e) => onField("ptype", e.target.value)} className={c.input}>
                       <option value="">{t("Select...")}</option>
                       {PROJECT_TYPES.map((p) => (
                         <option key={p} value={p}>{t(p)}</option>
                       ))}
                     </select>
+                    <span className={`kf-rail ${cl.rail}`} aria-hidden="true" />
                   </label>
-                  <label className={c.field}>
-                    <span className={c.fieldLabel}>{t("Budget range")}</span>
+                  <label className={`${c.field} ${cl.field}`}>
+                    <span className={c.fieldLabel}>{t("Budget range")}<Caret still className={cl.caret} /></span>
                     <select name="budget" value={form.budget} onChange={(e) => onField("budget", e.target.value)} className={c.input}>
                       <option value="">{t("Select...")}</option>
                       {BUDGET_BANDS.map((b) => (
                         <option key={b.value} value={b.value}>{budgetLabel(b.value, guessed, lang, t)}</option>
                       ))}
                     </select>
+                    <span className={`kf-rail ${cl.rail}`} aria-hidden="true" />
                   </label>
                 </div>
 
-                <label className={c.field} style={{ marginTop: 16 }}>
-                  <span className={c.fieldLabel}>{t("Project description *")}</span>
+                <label className={`${c.field} ${cl.field}`} style={{ marginTop: 16 }}>
+                  <span className={c.fieldLabel}>{t("Project description *")}<Caret still className={cl.caret} /></span>
                   <textarea
                     name="message"
                     rows={4}
@@ -302,6 +355,7 @@ export function Contact() {
                     placeholder={t("What are you trying to build?")}
                     className={`${c.input} ${c.textarea} ${errors.message ? c.inputInvalid : ""}`}
                   />
+                  <span className={`kf-rail ${cl.rail}`} aria-hidden="true" />
                   {errors.message && <span className={c.errorText}>{t("Tell us a little about your project.")}</span>}
                 </label>
 

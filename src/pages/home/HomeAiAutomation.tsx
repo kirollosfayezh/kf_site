@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useI18n } from "../../lib/i18n";
 import { Reveal } from "../../components/Reveal";
 import s from "../../styles/sections.module.css";
+import { SplitWords } from "../../components/SplitWords";
 import h from "../Home.module.css";
 
 interface AiStep {
@@ -138,7 +139,9 @@ export function HomeAiAutomation() {
           <div className={h.aiBadge}>
             <span className={h.aiBadgeDot} />// {t("AI AUTOMATION")}
           </div>
-          <h2 className={s.h2}>{t("Put the repetitive work on autopilot.")}</h2>
+          <h2 className={s.h2}>
+            <SplitWords text={t("Put the repetitive work on autopilot.")} />
+          </h2>
           <p className={s.lede}>
             {t(
               "We build AI agents that sit inside your real operations — reading messages, updating records, answering customers and flagging what needs a human. Pick a workflow to see how it runs.",

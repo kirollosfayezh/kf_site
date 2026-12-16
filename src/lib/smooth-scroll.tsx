@@ -28,6 +28,9 @@ import Lenis from "lenis";
 /** Fired on `window` to glide back to the top of the current page. */
 export const SCROLL_TOP_EVENT = "kf:scroll-top";
 
+/** The running Lenis instance, for the GSAP motion layer (null without one). */
+export let activeLenis: Lenis | null = null;
+
 /** Back to the top, smoothly: through Lenis when it runs, natively otherwise. */
 export function scrollToTop(): void {
   if (document.documentElement.classList.contains("lenis")) window.dispatchEvent(new Event(SCROLL_TOP_EVENT));
@@ -51,6 +54,8 @@ export function useSmoothScroll() {
 
     const lenis = new Lenis({ lerp: 0.2, smoothWheel: true, touchMultiplier: 1.6 });
     lenisRef.current = lenis;
+    activeLenis = lenis;
+    window.dispatchEvent(new Event("kf:lenis"));
 
     let raf = 0;
     const loop = (time: number) => {
@@ -68,6 +73,7 @@ export function useSmoothScroll() {
       cancelAnimationFrame(raf);
       lenis.destroy();
       lenisRef.current = null;
+      activeLenis = null;
       root.style.scrollBehavior = prevBehavior;
     };
   }, []);

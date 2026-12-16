@@ -1,0 +1,80 @@
+/* /contact: the cursor follows you through the form ("One Live Line"). The
+   focused field's label gets a still cursor and a rail draws under the
+   control. Contact.module.css is shared with /book and the campaign page, so
+   this lives in its own module. Transform and opacity only. */
+
+/* The rail sits in the field's flex column right after the control and is
+   pulled up over the control's bottom edge (gap 7px + its own 2px), so the
+   layout does not move by a pixel. */
+.rail {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin: -9px 12px 0;
+  transform: scaleX(0);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1);
+  pointer-events: none;
+}
+.caret {
+  opacity: 0;
+  transition: opacity .18s cubic-bezier(.2, .8, .2, 1) .06s;
+}
+.field:focus-within .rail { transform: scaleX(1); }
+.field:focus-within .caret { opacity: 1; }
+
+/* The phone control is a shared component, so its label cursor and rail are
+   drawn here with pseudo-elements: label > span is the label text, and the
+   first div after it is the country + number row. */
+.phone label > span::after {
+  content: "";
+  display: inline-block;
+  width: .44em;
+  height: .13em;
+  margin-inline-start: .14em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F80F85, #FC6D3A 55%, #FFCA4D);
+  opacity: 0;
+  transition: opacity .18s cubic-bezier(.2, .8, .2, 1) .06s;
+}
+.phone > div > div:first-of-type { position: relative; }
+.phone > div > div:first-of-type::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F80F85, #FC6D3A 55%, #FFCA4D);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1);
+  pointer-events: none;
+}
+/* The number row is forced LTR; the rail still starts from the page's start. */
+:root[dir="rtl"] .phone label > span::after,
+:root[dir="rtl"] .phone > div > div:first-of-type::after { background: linear-gradient(270deg, #F80F85, #FC6D3A 55%, #FFCA4D); }
+:root[dir="rtl"] .phone > div > div:first-of-type::after { transform-origin: right center; }
+.phone:focus-within label > span::after { opacity: 1; }
+.phone:focus-within > div > div:first-of-type::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rail, .caret,
+  .phone label > span::after,
+  .phone > div > div:first-of-type::after { transition: none; }
+}
+
+/* ---- Hero h1: the words rise out of their masks as the hero fades in ------
+   Keyed to the hero's own reveal (`.kf-in` on the Reveal wrapper), so the
+   rise plays when the text is actually shown. Transform only; under reduced
+   motion nothing moves. The h1's own slide-up is switched off so the words
+   are the only motion. Keyframes are local (CSS modules rename them). */
+@keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+.rise :global(.kf-w) { padding-top: .1em; margin-top: -.1em; }
+@media (prefers-reduced-motion: no-preference) {
+  h1.rise { animation: none; }
+  :global(.kf-in) .rise :global(.kf-wi) {
+    animation: rise .9s cubic-bezier(.23, 1, .32, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
