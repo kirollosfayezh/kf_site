@@ -148,8 +148,8 @@ export function Contact() {
                 </span>
               </a>
               <Link to="/book" data-track="contact.book-call" className={c.contactCard}>
-                <span className={c.contactIcon} style={{ background: "rgba(155,93,229,.14)" }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9B5DE5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <span className={c.contactIcon} style={{ background: "rgba(34,199,232,.12)" }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" />
                     <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01" />
                   </svg>

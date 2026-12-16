@@ -9,6 +9,7 @@ import { FALLBACK_PROJECTS, FALLBACK_SERVICES, FALLBACK_SOLUTIONS } from "../lib
 import { FlagIcon } from "./FlagIcon";
 import { useWhatsAppLink } from "../hooks/useWhatsAppLink";
 import styles from "./MobileMenu.module.css";
+import KfLogo from "./KfLogo";
 
 interface Leaf {
   key: string;
@@ -158,8 +159,8 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
       >
         <div className={styles.top}>
           <Link to="/" className={styles.brand} onClick={onClose}>
-            <img src="/logo-mark-120.png" alt="" width={32} height={32} className={styles.logo} decoding="async" />
-            <span className={styles.brandTitle}>KF Tech Solutions</span>
+            <KfLogo className={styles.logo} height={26} />
+            <span className="sr-only">KF Tech Solutions</span>
           </Link>
           <button ref={closeRef} type="button" aria-label={t("Close menu")} className={styles.close} onClick={onClose}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">

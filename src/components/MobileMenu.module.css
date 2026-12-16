@@ -48,7 +48,7 @@
   flex-shrink: 0;
 }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); min-width: 0; }
-.logo { width: 32px; height: 32px; object-fit: contain; flex-shrink: 0; }
+.logo { display: block; flex-shrink: 0; width: auto; height: 26px; }
 .brandTitle {
   font-family: var(--font-display);
   font-weight: 600;

@@ -7,6 +7,7 @@ import { FlagIcon } from "./FlagIcon";
 import { MobileMenu } from "./MobileMenu";
 import { useTheme } from "../lib/theme";
 import styles from "./Nav.module.css";
+import KfLogo from "./KfLogo";
 
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
@@ -109,13 +110,10 @@ export function Nav() {
               }
             }}
           >
-            {/* The original export's mark: a gradient code-window glyph, not
-                the letters "KF". Eager + fixed size — it is above the fold. */}
-            <img src="/logo-mark-120.png" alt="" width={40} height={40} className={styles.logo} decoding="async" />
-            <span className={styles.brandText}>
-              <span className={styles.brandTitle}>KF Tech Solutions</span>
-              <span className={styles.brandSub}>{t("Ideas into real, working products")}</span>
-            </span>
+            {/* The kf_ lockup from the brand book (Dec 2026 identity), inline so
+                the letters follow the theme. The name stays in the DOM as text. */}
+            <KfLogo className={styles.logo} height={30} />
+            <span className="sr-only">KF Tech Solutions</span>
           </Link>
 
           <nav aria-label={t("Primary")} className={`${styles.navLinks} kf-desktop-nav`}>

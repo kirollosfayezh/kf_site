@@ -13,6 +13,7 @@ import { NewsletterForm } from "./NewsletterForm";
 import { ContactFab } from "./ContactFab";
 import { isOwnerDevice, setOwnerDevice } from "../lib/owner-device";
 import styles from "./Footer.module.css";
+import KfLogo from "./KfLogo";
 
 /** Settings keys → the icon set's names, which are also the networks' own
  *  spelling (About lists the same profiles as text). */
@@ -73,8 +74,8 @@ export function Footer() {
         <div className={`${styles.grid} ${markets.length ? styles.gridMarkets : ""}`}>
           <div className={styles.brandCol}>
             <Link to="/" className={styles.brand}>
-              <img src="/logo-mark-120.png" alt="" width={38} height={38} className={styles.logo} loading="lazy" decoding="async" />
-              <span className={styles.brandTitle}>KF Tech Solutions</span>
+              <KfLogo className={styles.logo} height={32} />
+              <span className="sr-only">KF Tech Solutions</span>
             </Link>
             <p className={styles.desc}>
               {t("Turning ideas into real, working products. Custom software, web, mobile and business systems — built in Cairo, delivered worldwide.")}

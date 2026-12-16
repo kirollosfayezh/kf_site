@@ -1,76 +1,29 @@
-<!doctype html>
 <!--
-  The branded share card, 1200×630. Rendered once by `make-og-image.sh` into
-  public/og-default.png — it is not part of the build, so a change here means
-  re-running that script and committing the PNG.
+  The default share image (public/og-default.png), Dec 2026 kf_ identity.
+  Colours, fonts and the lockup come from the brand book (KF/brand): Ink
+  #0A0A0D, the logo gradient #F80F85 -> #FC6D3A -> #FFCA4D, Space Grotesk +
+  JetBrains Mono (static files in ../../brand/src/fonts). Render with
+  build/make-og-image.sh.
 -->
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { width: 1200px; height: 630px; overflow: hidden; }
-      body {
-        position: relative;
-        background: #0a0a0d;
-        color: #f4f2ee;
-        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      .glow {
-        position: absolute; inset: 0;
-        background:
-          radial-gradient(60% 70% at 78% 30%, rgba(255, 106, 0, 0.28), transparent 70%),
-          radial-gradient(45% 55% at 12% 90%, rgba(255, 55, 120, 0.16), transparent 70%);
-      }
-      .grid {
-        position: absolute; inset: 0;
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-        background-size: 60px 60px;
-        mask-image: radial-gradient(80% 80% at 50% 50%, #000 40%, transparent 100%);
-        -webkit-mask-image: radial-gradient(80% 80% at 50% 50%, #000 40%, transparent 100%);
-      }
-      .card { position: absolute; inset: 0; padding: 72px 84px; display: flex; flex-direction: column; justify-content: space-between; }
-      .brand { display: flex; align-items: center; gap: 22px; }
-      .brand img { width: 88px; height: 79px; }
-      .brand .name { font-size: 34px; font-weight: 700; letter-spacing: -0.01em; }
-      .brand .tag { font-size: 18px; color: #a7a3a0; letter-spacing: 0.18em; text-transform: uppercase; margin-top: 6px; font-family: "SF Mono", Menlo, monospace; }
-      h1 { font-size: 78px; line-height: 1.02; font-weight: 700; letter-spacing: -0.035em; max-width: 960px; }
-      h1 em { font-style: normal; background: linear-gradient(90deg, #ff6a00, #ff3d7a); -webkit-background-clip: text; background-clip: text; color: transparent; }
-      .services { display: flex; gap: 14px; flex-wrap: wrap; }
-      .services span {
-        font-size: 20px; padding: 12px 20px; border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.05); color: #e9e6e1;
-      }
-      .foot { display: flex; justify-content: space-between; align-items: flex-end; }
-      .foot .where { font-size: 20px; color: #a7a3a0; letter-spacing: 0.14em; text-transform: uppercase; font-family: "SF Mono", Menlo, monospace; }
-      .rule { position: absolute; left: 84px; right: 84px; bottom: 150px; height: 1px; background: linear-gradient(90deg, rgba(255,106,0,.6), rgba(255,255,255,.08)); }
-    </style>
-  </head>
-  <body>
-    <div class="glow"></div>
-    <div class="grid"></div>
-    <div class="card">
-      <div class="brand">
-        <img src="../public/logo-icon.png" alt="" />
-        <div>
-          <div class="name">KF Tech Solutions</div>
-          <div class="tag">Software studio · Cairo, EG</div>
-        </div>
-      </div>
-      <h1>Custom software<br />built to <em>run</em> on,<br />not to demo well.</h1>
-      <div class="rule"></div>
-      <div class="foot">
-        <div class="services">
-          <span>Custom software</span>
-          <span>POS systems</span>
-          <span>Web &amp; mobile</span>
-          <span>AI automation</span>
-        </div>
-        <div class="where">kftechsolutions</div>
-      </div>
-    </div>
-  </body>
-</html>
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:SG;src:url("../../brand/src/fonts/SpaceGrotesk-500.ttf");font-weight:500}
+@font-face{font-family:SG;src:url("../../brand/src/fonts/SpaceGrotesk-700.ttf");font-weight:700}
+@font-face{font-family:JB;src:url("../../brand/src/fonts/JetBrainsMono-400.woff2")}
+*{margin:0;box-sizing:border-box}html,body{width:1200px;height:630px;overflow:hidden;background:#0A0A0D;color:#fff;font-family:SG}
+#g{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px}
+.o{position:absolute;border-radius:50%;filter:blur(130px)}
+#o1{left:760px;top:40px;width:560px;height:560px;opacity:.36;background:radial-gradient(#FC6D3A,#F80F85 70%)}
+#o2{left:-200px;top:480px;width:420px;height:320px;opacity:.22;background:#F80F85}
+.top{position:absolute;left:86px;top:76px;display:flex;align-items:center;gap:26px}
+.top img{height:50px}.sub{font-family:JB;font-size:17px;letter-spacing:.2em;color:#9696A2;border-left:1px solid #33333D;padding-left:24px;height:40px;display:flex;align-items:center}
+h1{position:absolute;left:84px;top:212px;font-weight:700;font-size:84px;line-height:1.02;letter-spacing:-.03em}
+.gr{background:linear-gradient(53deg,#F80F85 0%,#F81085 10%,#FC6C3B 50%,#FFCE4E 100%);-webkit-background-clip:text;color:transparent}
+hr{position:absolute;left:86px;right:86px;top:478px;border:0;border-top:1px solid rgba(255,255,255,.14)}
+.chips{position:absolute;left:86px;top:508px;display:flex;gap:14px}
+.chips span{font-weight:500;font-size:19px;padding:13px 20px;border:1px solid #33333D;border-radius:999px;background:rgba(255,255,255,.04);color:#E7E7EC}
+.site{position:absolute;right:86px;top:534px;font-family:JB;font-size:19px;letter-spacing:.08em;color:#9696A2}
+</style></head><body><div id="g"></div><div class="o" id="o1"></div><div class="o" id="o2"></div>
+<div class="top"><img src="og-kf-lockup.svg"><div class="sub">SOFTWARE STUDIO · CAIRO, EG</div></div>
+<h1>Custom software<br>built to <span class="gr">run</span> on,<br>not to demo well.</h1><hr>
+<div class="chips"><span>Custom software</span><span>POS systems</span><span>Web &amp; mobile</span><span>AI automation</span></div>
+<div class="site">kftechsolutions.dev</div></body></html>

@@ -6,6 +6,7 @@ import { trackConversion } from "../lib/conversions";
 import { ApiError } from "../services/http";
 import { acceptQuote, declineQuote, getQuote, type PublicQuote } from "../services/sales";
 import q from "./Quote.module.css";
+import KfLogo from "../components/KfLogo";
 
 const locale = (lang: string) => (lang === "ar" ? "ar-EG" : lang);
 
@@ -102,7 +103,7 @@ export function Quote() {
       <article className={q.doc}>
         <header className={q.head}>
           <div className={q.brand}>
-            <img src="/logo-mark-120.png" alt="" width={44} height={44} />
+            <KfLogo variant="mark" height={34} />
             <div>
               <div className={q.company}>{co.companyName || "KF Tech Solutions"}</div>
               {co.address && <div className={q.muted} dir="auto">{co.address}</div>}

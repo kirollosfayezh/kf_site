@@ -19,7 +19,7 @@
 .company { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
 .muted { color: #6b6b78; font-size: 13px; line-height: 1.55; }
 .meta { text-align: end; }
-.kind { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: #ff6a00; }
+.kind { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: #0A0A0D; }
 .number { font-family: var(--font-mono); font-size: 20px; font-weight: 700; margin: 2px 0 4px; }
 
 .title { font-family: var(--font-display); font-size: clamp(22px, 3.4vw, 30px); font-weight: 700; margin: 26px 0 18px; line-height: 1.25; }
@@ -68,7 +68,7 @@
   font-size: 16px;
 }
 .answer .check { flex-direction: row; align-items: flex-start; gap: 10px; color: var(--text); }
-.check input { margin-top: 3px; width: 18px; height: 18px; accent-color: #ff6a00; }
+.check input { margin-top: 3px; width: 18px; height: 18px; accent-color: #0A0A0D; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .error { color: var(--danger); font-size: var(--fs-ui); }
 
