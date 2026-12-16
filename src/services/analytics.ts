@@ -178,35 +178,43 @@ function referrer(): string | undefined {
   return hostOf(document.referrer);
 }
 
-function send(events: QueuedEvent[]): void {
+/**
+ * While the page is open, a plain keepalive fetch. sendBeacon is kept for the
+ * moment the page is closing, the one case fetch cannot cover: PageSpeed's
+ * test browser (like some blockers) blocks every beacon whatever its URL, and
+ * the blocked request logged a console error that cost Best Practices 100.
+ */
+function send(events: QueuedEvent[], closing = false): void {
   if (events.length === 0) return;
   // Neutral path on purpose: blockers drop any URL with "analytics/events" (see kf_backend app.ts).
   const url = `${API_BASE}/kfs`;
   const payload = JSON.stringify({ events });
 
-  // sendBeacon survives the page being closed, which plain fetch does not.
-  try {
-    if (navigator.sendBeacon?.(url, new Blob([payload], { type: "application/json" }))) return;
-  } catch {
-    /* fall through to fetch */
+  if (closing) {
+    try {
+      if (navigator.sendBeacon?.(url, new Blob([payload], { type: "application/json" }))) return;
+    } catch {
+      /* fall through to fetch */
+    }
   }
   fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: payload,
     keepalive: true,
+    credentials: "include",
   }).catch(() => {
     // Analytics must never surface an error to the visitor.
   });
 }
 
-function flush(): void {
+function flush(closing = false): void {
   window.clearTimeout(timer);
   timer = undefined;
   if (queue.length === 0) return;
   const batch = queue.slice(0, MAX_BATCH);
   queue = queue.slice(MAX_BATCH);
-  send(batch);
+  send(batch, closing);
 }
 
 /**
@@ -248,9 +256,9 @@ function enqueue(event: Omit<QueuedEvent, "ts" | "visitorId" | "device" | "lang"
     listening = true;
     // A visitor leaving is exactly when the last events would otherwise be lost.
     addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") flush();
+      if (document.visibilityState === "hidden") flush(true);
     });
-    addEventListener("pagehide", flush);
+    addEventListener("pagehide", () => flush(true));
   }
 
   if (queue.length >= MAX_BATCH) {
