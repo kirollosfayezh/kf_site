@@ -17,6 +17,7 @@
     "verify:seo": "node build/verify-seo.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.8",
     "countries-and-timezones": "^3.10.0",
     "gsap": "^3.15.1",
     "lenis": "1.1.20",

@@ -4,7 +4,8 @@ import { defineConfig } from "vitest/config";
 // the prerender, none of which a unit test needs.
 export default defineConfig({
   test: {
-    include: ["src/**/*.test.ts", "build/**/*.test.ts"],
+    // edge/ is the Vercel middleware: plain JavaScript, so its tests are too.
+    include: ["src/**/*.test.ts", "build/**/*.test.ts", "edge/**/*.test.js"],
     environment: "node",
     restoreMocks: true,
     unstubGlobals: true,

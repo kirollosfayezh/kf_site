@@ -11,6 +11,12 @@
  *   3. then the rewrites;
  *   4. else `404.html` with a real 404 status.
  *
+ * `middleware.js` (the per-network page limit) runs first for the paths its
+ * matcher names, as Vercel's Routing Middleware does. Locally its counts live
+ * in memory and every request comes from one address, so the 21st page load
+ * is blocked; `NO_MIDDLEWARE=1` serves without it, and a request's
+ * `x-test-ip` header stands in for the visitor's address when testing.
+ *
  * Headers: every matching entry applies, later entries winning for the same
  * header name. Responses are brotli/gzip compressed when the client accepts
  * it, because Vercel compresses too and an uncompressed run makes Lighthouse
@@ -29,6 +35,30 @@ import { brotliCompressSync, gzipSync, constants } from "node:zlib";
 const root = fileURLToPath(new URL("../dist/", import.meta.url));
 const config = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
 const port = Number(process.argv[2] || process.env.PORT || 4174);
+
+const middleware = process.env.NO_MIDDLEWARE ? null : await import("../middleware.js");
+const middlewareMatchers = (middleware?.config.matcher ?? []).map((m) => new RegExp(`^${m}$`));
+
+/**
+ * What Vercel does with a middleware result: a response carrying
+ * `x-middleware-next` means "serve the page" (its other headers go on the
+ * page); anything else is the answer.
+ * @returns {Promise<{ done: true } | { done: false, headers: Record<string, string> }>}
+ */
+async function runMiddleware(req, res, url) {
+  if (!middleware || !middlewareMatchers.some((r) => r.test(url.pathname))) return { done: false, headers: {} };
+  const headers = new Headers();
+  for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
+  headers.set("x-real-ip", req.headers["x-test-ip"] ?? req.socket.remoteAddress ?? "");
+  const hasBody = req.method !== "GET" && req.method !== "HEAD";
+  const body = hasBody ? Buffer.concat(await req.toArray()) : undefined;
+  const out = await middleware.default(new Request(url, { method: req.method, headers, body }));
+  const extra = Object.fromEntries([...out.headers].filter(([k]) => !k.startsWith("x-middleware-")));
+  if (out.headers.has("x-middleware-next")) return { done: false, headers: extra };
+  res.writeHead(out.status, extra);
+  res.end(Buffer.from(await out.arrayBuffer()));
+  return { done: true };
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -175,6 +205,9 @@ createServer(async (req, res) => {
     return res.end();
   }
 
+  const mw = await runMiddleware(req, res, url);
+  if (mw.done) return;
+
   let hit = await readStatic(pathname);
   if (!hit) {
     for (const rw of config.rewrites ?? []) {
@@ -194,7 +227,7 @@ createServer(async (req, res) => {
     return res.end("not found");
   }
 
-  const headers = { "content-type": MIME[extname(hit.file)] ?? "application/octet-stream", ...headersFor(pathname) };
+  const headers = { "content-type": MIME[extname(hit.file)] ?? "application/octet-stream", ...headersFor(pathname), ...mw.headers };
   let body = hit.body;
   const accept = req.headers["accept-encoding"] ?? "";
   const text = /^(text\/|application\/(json|javascript|xml|manifest|rss))/.test(headers["content-type"]);
