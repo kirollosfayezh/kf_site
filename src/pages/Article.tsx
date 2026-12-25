@@ -30,6 +30,12 @@ function formatDate(iso: string | undefined, lang: string): string {
     .toUpperCase();
 }
 
+/** Whether the post changed on a later day than it was published (UTC days,
+ *  so the build machine and the visitor agree). */
+function changedLater(created: string | undefined, updated: string | undefined): boolean {
+  return Boolean(created && updated && updated.slice(0, 10) > created.slice(0, 10));
+}
+
 export function Article() {
   const { id } = useParams<{ id: string }>();
   const { t, lang, available } = useI18n();
@@ -59,7 +65,7 @@ export function Article() {
 
   const tag = metaString(post?.meta, "tag");
 
-  /** Same category first, newest otherwise (see `relatedPosts`). */
+  /** Three by shared topic, three that keep every article linked (see `relatedPosts`). */
   const related = useMemo(() => relatedPosts(all.data ?? [], post, lang), [all.data, post, lang]);
 
   if (loading) return <p className={s.state} style={{ paddingTop: 160 }}>{t("Loading…")}</p>;
@@ -79,6 +85,9 @@ export function Article() {
   // them, otherwise the English through the dictionary.
   const { caption, alt, stats, tags } = articleExtras(post.meta, lang);
   const date = formatDate(post.createdAt, lang);
+  // Shown only when it differs: a reader, and an answer engine choosing what
+  // to quote, should both be able to see how current the page is.
+  const updated = changedLater(post.createdAt, post.updatedAt) ? formatDate(post.updatedAt, lang) : "";
 
   return (
     <article>
@@ -95,9 +104,18 @@ export function Article() {
               {tag && <span className={s.artCat}>{pickPlain(tag, lang)}</span>}
               {/* ICU month abbreviations can differ between Node and the
                   browser; the server's text is kept rather than mismatched. */}
-              {date && <span dir="auto" suppressHydrationWarning>{date}</span>}
+              {date && <time dateTime={post.createdAt} dir="auto" suppressHydrationWarning>{date}</time>}
               <span className={s.artDot} aria-hidden="true">·</span>
               <span>{minutes} {t("min read")}</span>
+              {updated && (
+                <>
+                  <span className={s.artDot} aria-hidden="true">·</span>
+                  <span>
+                    {t("Updated")}{" "}
+                    <time dateTime={post.updatedAt} dir="auto" suppressHydrationWarning>{updated}</time>
+                  </span>
+                </>
+              )}
             </div>
 
             <h1 className={s.pageTitle}>{title}</h1>

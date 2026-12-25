@@ -30,9 +30,13 @@
 @media (min-width: 1000px) {
   .grid { grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); gap: 40px; }
 }
-/* With the Markets column there are four link columns beside the brand. */
+/* With the Markets column there are four link columns beside the brand.
+   `minmax(0, …)` on the brand column too: a bare `fr` cannot shrink below its
+   content (the 218px logo), and when it could not, every `fr` grew with it and
+   the grid ran 8px past a 1024px screen. 1.5fr keeps the logo inside its
+   column down to the 1000px breakpoint. */
 @media (min-width: 1000px) {
-  .gridMarkets { grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); gap: 36px; }
+  .gridMarkets { grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 36px; }
 }
 .brandCol { max-width: 320px; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--text); }
@@ -57,6 +61,9 @@
 .socialBtn:hover { border-color: var(--bstrong); color: var(--text); transform: translateY(-2px); }
 .colTitle { font-size: var(--fs-label); text-transform: uppercase; letter-spacing: .14em; color: var(--text3); font-family: var(--font-mono); font-weight: 500; }
 .colLinks { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; }
+/* The email address is one unbreakable word, wider than a link column on a
+   tablet; it then pushed the page 1px past the screen. Let it wrap. */
+.colLinks a { overflow-wrap: anywhere; }
 /* The cookie-settings control is a <button> because it opens the banner rather
    than navigating; it is styled with the anchors so the column reads as one
    list. `text-align: start` keeps it left-aligned in LTR and right in RTL,

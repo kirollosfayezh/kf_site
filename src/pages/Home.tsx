@@ -17,6 +17,7 @@ import { HomeProcess } from "./home/HomeProcess";
 import { HomeIncluded } from "./home/HomeIncluded";
 import { HomeWhy } from "./home/HomeWhy";
 import { HomeGulf } from "./home/HomeGulf";
+import { HomeGuides } from "./home/HomeGuides";
 import { HomeFaq } from "./home/HomeFaq";
 import { HomeFinalCta } from "./home/HomeFinalCta";
 
@@ -63,6 +64,7 @@ export function Home() {
           nothing until at least one is published. */}
       <Testimonials limit={6} />
 
+      <HomeGuides />
       <HomeFaq items={faqItems} />
       <HomeFinalCta waLink={waLink} />
     </div>

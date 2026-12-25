@@ -82,7 +82,12 @@ for (const { file, path } of pages) {
 }
 
 // ---- serve dist like Vercel
-const server = spawn(process.execPath, [fileURLToPath(new URL("./vercel-like.mjs", import.meta.url)), String(PORT)], { stdio: "ignore" });
+// Without the per-network page limit: this check opens far more than 20 pages
+// from one address, and from the 21st on it would be reading the block page.
+const server = spawn(process.execPath, [fileURLToPath(new URL("./vercel-like.mjs", import.meta.url)), String(PORT)], {
+  stdio: "ignore",
+  env: { ...process.env, NO_MIDDLEWARE: "1" },
+});
 await new Promise((r) => setTimeout(r, 800));
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] });

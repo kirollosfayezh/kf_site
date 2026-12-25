@@ -194,9 +194,9 @@ export async function renderBody(
     const slug = page.path.split("/").pop() ?? "";
     content["list:blogPosts"] = guidesFor(posts as GuideCard[], slug, lang);
   }
-  // Same idea for an article: it reads the whole blog list only to show three
-  // related posts. Keep those three (`relatedPosts` picks the same three from
-  // them on hydration); this was ~64 kB on every one of ~210 article pages.
+  // Same idea for an article: it reads the whole blog list only to show its
+  // related posts. Keep those six (`relatedPosts` picks the same six from
+  // them on hydration); the full list was ~64 kB on every article page.
   if (moduleKey === ITEM_MODULES.article && Array.isArray(posts)) {
     const slug = page.path.split("/").pop() ?? "";
     const post = ctx.articles.find((a) => (a.slug || a.id) === slug);

@@ -716,7 +716,8 @@
 .artCtaTitle { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-section); }
 .artCtaBody { margin: 8px 0 18px; color: var(--text2); font-size: var(--fs-body); line-height: 1.55; }
 
-.artRelated { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin-top: 20px; }
+/* Six cards: three across, so the rows are even (auto-fit left 4 + 2). */
+.artRelated { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; }
 .artRelCard {
   display: block;
   padding: 20px;
@@ -733,6 +734,10 @@
 @media (max-width: 700px) {
   .artLayout { padding: 48px 16px; }
   .artFigure { padding: 0 16px; }
+  /* Six related articles: two across on a phone, not six rows. */
+  .artRelated { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .artRelCard { padding: 14px; }
+  .artRelTitle { font-size: var(--fs-ui); }
 }
 
 /* Article author box — a link to /about with the founder's photo. */
