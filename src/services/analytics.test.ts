@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**
- * A minimal browser on `path`, and whatever the beacon was handed. Each test
+ * A minimal browser on `path`, and whatever was sent to the API. Each test
  * loads a fresh module: the queue and the session live in module state.
+ *
+ * Both transports are captured: a keepalive fetch while the page is open, and
+ * sendBeacon as it closes (see `send` in analytics.ts).
  */
 async function visit(path: string, search = "") {
-  const sent: Blob[] = [];
+  const sent: Promise<string>[] = [];
   const storage = () => {
     const store = new Map<string, string>();
     return {
@@ -16,7 +19,8 @@ async function visit(path: string, search = "") {
   };
   vi.stubGlobal("localStorage", storage());
   vi.stubGlobal("sessionStorage", storage());
-  vi.stubGlobal("navigator", { sendBeacon: (_url: string, body: Blob) => (sent.push(body), true) });
+  vi.stubGlobal("navigator", { sendBeacon: (_url: string, body: Blob) => (sent.push(body.text()), true) });
+  vi.stubGlobal("fetch", (_url: string, init: { body: string }) => (sent.push(Promise.resolve(init.body)), Promise.resolve(new Response(null))));
   vi.stubGlobal("document", { referrer: "https://kftechsolutions.dev/q/8f3kA-_z", documentElement: { lang: "en" }, visibilityState: "visible" });
   vi.stubGlobal("addEventListener", () => {});
   vi.stubGlobal("window", {
@@ -32,7 +36,7 @@ async function visit(path: string, search = "") {
   const flushed = async () => {
     // A consent event is sent straight away, and takes the queue with it.
     analytics.trackConsent("granted", "banner");
-    const batches = await Promise.all(sent.map((b) => b.text()));
+    const batches = await Promise.all(sent);
     return { raw: batches.join("\n"), events: batches.flatMap((b) => (JSON.parse(b) as { events: Record<string, unknown>[] }).events) };
   };
   return { analytics, flushed };
