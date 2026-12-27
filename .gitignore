@@ -27,3 +27,8 @@ dist-ssr
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Reel videos are served from Cloudflare R2, not from the site: they are made
+# locally by build/make-reels.mjs and uploaded. Only the thumbnails ship.
+public/reel-media/*.mp4
+build/reels/upload/

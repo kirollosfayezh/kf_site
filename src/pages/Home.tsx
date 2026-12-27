@@ -13,6 +13,7 @@ import { HomeServices } from "./home/HomeServices";
 import { HomeAiAutomation } from "./home/HomeAiAutomation";
 import { HomeSolutions } from "./home/HomeSolutions";
 import { HomeProjects } from "./home/HomeProjects";
+import { HomeReels } from "./home/HomeReels";
 import { HomeProcess } from "./home/HomeProcess";
 import { HomeIncluded } from "./home/HomeIncluded";
 import { HomeWhy } from "./home/HomeWhy";
@@ -53,6 +54,7 @@ export function Home() {
       <HomeRibbons projects={projects.data} />
       <HomeServices services={services.data} />
       <HomeProjects projects={projects.data} />
+      <HomeReels />
       <HomeAiAutomation />
       <HomeProcess />
       <HomeIncluded />

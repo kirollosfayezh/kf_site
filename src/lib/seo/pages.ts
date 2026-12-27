@@ -48,6 +48,14 @@ export const PAGES: Record<string, PageSeo> = {
     type: "website",
     lastmod: "2026-09-25",
   },
+  reels: {
+    path: "/reels",
+    title: "Reels: Websites and Systems in Short Videos | KF Tech",
+    desc: "Short videos of the websites, apps and business systems KF Tech Solutions designs in Cairo. See how each one works in under a minute, then try the demo.",
+    keywords: "website design videos, web design reels, software company reels, website demo video",
+    type: "website",
+    lastmod: "2026-12-27",
+  },
   about: {
     path: "/about",
     title: "About KF Tech Solutions — Software Company in Cairo, Egypt",

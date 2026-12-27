@@ -78,6 +78,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
       { id: "services", label: t("Services"), href: "/services", children: serviceLeaves },
       { id: "solutions", label: t("Solutions"), href: "/solutions", children: solutionLeaves },
       { id: "projects", label: t("Projects"), href: "/projects", children: projectLeaves },
+      { id: "reels", label: t("Reels"), href: "/reels" },
       { id: "blog", label: t("Insights"), href: "/blog" },
       { id: "about", label: t("About"), href: "/about" },
       { id: "contact", label: t("Contact"), href: "/contact" },

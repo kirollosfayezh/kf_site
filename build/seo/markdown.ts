@@ -10,6 +10,7 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { clock, reelsAt } from "../../src/pages/reels/data.ts";
 import {
   SITE,
   absolute,
@@ -150,6 +151,11 @@ function staticBody(key: string, lang: Lang, origin: string, ctx: BuildContext):
       return listed(ctx.projects, (i) => projectPageSeo(i, "en", ctx.langs)).join("\n");
     case "blog":
       return listed(ctx.articles, (i) => articlePageSeo(i, "en", ctx.langs)).join("\n");
+    case "reels":
+      // The reels that are out on the day of the build, newest first.
+      return reelsAt(Date.now())
+        .map((r) => bullet(t(r.title), `${href("/reels", ctx.langs)}?v=${r.slug}`, `${t(r.desc)} (${clock(r.duration)})`))
+        .join("\n");
     case "contact":
     case "book":
       return [contactFacts(), faqBlock(lang, faqItems(ctx, lang))].join("\n\n");

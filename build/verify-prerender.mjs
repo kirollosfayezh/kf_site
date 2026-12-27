@@ -11,7 +11,7 @@
  *    the `[kf-hydration]` prefix), without page errors, and without the boot
  *    script redirecting.
  * 3. Layout stability: cumulative layout shift on the homepage, the Arabic
- *    homepage, the blog index and one article, desktop and phone.
+ *    homepage, the blog index, the reels feed and one article, desktop and phone.
  *
  * Not part of `npm run build` — Vercel has no Chrome. Run it locally after a
  * build: `npm run verify:prerender`. Exits 1 on any failure.
@@ -157,7 +157,7 @@ for (const path of sample) {
 // ---- 3. CLS
 const article = pages.find((p) => /^\/blog\/./.test(p.path))?.path;
 const service = pages.find((p) => /^\/ar\/services\/./.test(p.path))?.path;
-for (const path of ["/", "/ar", "/blog", article, service].filter(Boolean)) {
+for (const path of ["/", "/ar", "/blog", "/reels", article, service].filter(Boolean)) {
   for (const mobile of [false, true]) {
     const { ctx, page } = await open({ mobile });
     await page.goto(ORIGIN + path, { waitUntil: "networkidle0" });

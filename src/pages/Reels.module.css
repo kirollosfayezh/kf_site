@@ -1,0 +1,147 @@
+/* /reels opens straight into the full-screen feed (reels/ReelViewer). This
+   file styles what stands in for the feed until its code arrives (the cover)
+   and the "all reels" grid behind it: three across on a phone, like the grid
+   on a social profile. */
+
+/* ---- The cover ------------------------------------------------------------
+   Laid out on the same grid as the viewer, so when the viewer takes over the
+   picture does not move. */
+.cover {
+  --vh: 100vh;
+  --fh: min(var(--vh), calc(100vw * 16 / 9));
+  --fw: calc(var(--fh) * 9 / 16);
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  display: grid;
+  grid-template-columns: 1fr var(--fw) 1fr;
+  grid-template-rows: 0px var(--fh) 1fr;
+  background: #000;
+}
+.cover[hidden] { display: none; }
+@supports (height: 100dvh) {
+  .cover { --vh: 100dvh; }
+}
+@media (min-width: 900px) {
+  .cover { --fh: min(calc(var(--vh) - 48px), 920px); grid-template-rows: 1fr var(--fh) 1fr; }
+}
+.coverFrame {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  overflow: hidden;
+  background: #0A0A0D;
+}
+@media (min-width: 900px) { .coverFrame { border-radius: 10px; } }
+.coverImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.coverPlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .5);
+  color: #fff;
+}
+.coverPlay svg { margin-inline-start: 3px; }
+
+/* ---- Hero h1: the words rise out of their masks as the hero fades in ------
+   Keyed to the hero's own reveal (`.kf-in` on the Reveal wrapper). Transform
+   only; under reduced motion nothing moves. Keyframes are local. */
+@keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+.rise :global(.kf-w) { padding-top: .1em; margin-top: -.1em; }
+@media (prefers-reduced-motion: no-preference) {
+  h1.rise { animation: none; }
+  :global(.kf-in) .rise :global(.kf-wi) {
+    animation: rise .9s cubic-bezier(.23, 1, .32, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
+
+/* ---- Follow row ---------------------------------------------------------- */
+.follow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; }
+.followLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-inline-end: 4px;
+}
+.followBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--bstrong);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  transition: border-color .2s ease, transform .2s ease, background .2s ease;
+}
+.followBtn:hover { border-color: var(--brand-orange); color: var(--text); transform: translateY(-2px); }
+
+/* ---- The wall ------------------------------------------------------------ */
+.wall { padding-top: 8px; padding-bottom: clamp(56px, 7vw, 88px); }
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: 22px;
+}
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--bstrong);
+  background: transparent;
+  color: var(--text2);
+  font: inherit;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.chip:hover { color: var(--text); border-color: var(--text3); }
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.chipCount { font-family: var(--font-mono); font-size: 12px; opacity: .7; }
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  max-width: 520px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text2);
+}
+.note svg { flex: none; margin-top: 2px; color: var(--success); }
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1280px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+.cell { min-width: 0; }

@@ -124,12 +124,12 @@ describe("writeMarkdownTwins", () => {
 
   it("writes one twin per indexable page per language, and none for noindex, /404 or /q", async () => {
     const count = await writeMarkdownTwins(dir, ORIGIN, context({ articles: [POST] }));
-    for (const f of ["index.md", "ar/index.md", "about.md", "ar/about.md", "services.md", "book.md"]) {
+    for (const f of ["index.md", "ar/index.md", "about.md", "ar/about.md", "services.md", "book.md", "reels.md", "ar/reels.md"]) {
       expect(await exists(join(dir, f)), f).toBe(true);
     }
     for (const f of ["campaign.md", "404.md", "q.md", "ar/campaign.md"]) expect(await exists(join(dir, f)), f).toBe(false);
-    // 8 indexable static pages and the post, in both languages.
-    expect(count).toBe(2 * (8 + 1));
+    // 9 indexable static pages and the post, in both languages.
+    expect(count).toBe(2 * (9 + 1));
   });
 
   it("writes an item only in the languages it exists in, with the canonical URL in its front block", async () => {

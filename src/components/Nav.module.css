@@ -44,16 +44,22 @@
 .navLink { position: relative; white-space: nowrap; padding: 8px 13px; font-size: var(--fs-ui); font-weight: 500; border-radius: var(--r-full); transition: color .2s, background .2s; color: var(--text2); }
 .navLink:hover { color: var(--text); background: var(--hover); }
 .navLinkActive { color: var(--text); font-weight: 600; }
-/* Just above the mobile breakpoint seven links (longer in Arabic) are tight. */
+/* Just above the mobile breakpoint eight links (longer in Arabic) are tight. */
 @media (max-width: 1200px) { .navLink { padding-inline: 9px; } }
 /* The logo with its words is wider than the old mark: from the breakpoint up
    to ~1030px the row ran 5px past the screen. */
 @media (max-width: 1100px) { .navLink { padding-inline: 7px; } }
 /* German labels are the longest: seven links, the language and theme buttons
    and "Jetzt starten" ran up to 71px past a laptop screen and cut the button in
-   half. Below 1180px the button goes (`!important` because `.kf-desktop-nav`
-   sets its display that way); every page keeps its own calls to action. */
-@media (max-width: 1180px) { html[lang="de"] .cta { display: none !important; } }
+   half. Below 1280px the button goes (`!important` because `.kf-desktop-nav`
+   sets its display that way); every page keeps its own calls to action.
+   (1180px until "Reels" became the eighth link; the row now needs 1267px.) */
+@media (max-width: 1279px) { html[lang="de"] .cta { display: none !important; } }
+/* With "Reels" there are eight links, and the same happened in every language:
+   at 1024px the button ran 36px (Arabic) to 89px (French) past the edge. It
+   fits again from about 1145px, a visible scrollbar included. "Contact" stays
+   in the row the whole time. (`html` only to outrank `.kf-desktop-nav`.) */
+@media (max-width: 1160px) { html .cta { display: none !important; } }
 /* The current page: a short gradient bar under the word. */
 .navLinkActive::after { content: ""; position: absolute; left: 50%; bottom: 1px; width: 16px; height: 2px; margin-left: -8px; border-radius: 2px; background: var(--brand-gradient); }
 

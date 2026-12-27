@@ -24,6 +24,7 @@ export const ROUTE_MODULES: Record<string, string> = {
   "/services": "src/pages/Services.tsx",
   "/solutions": "src/pages/Solutions.tsx",
   "/projects": "src/pages/Projects.tsx",
+  "/reels": "src/pages/Reels.tsx",
   "/blog": "src/pages/Blog.tsx",
   "/contact": "src/pages/Contact.tsx",
   "/campaign": "src/pages/Campaign.tsx",

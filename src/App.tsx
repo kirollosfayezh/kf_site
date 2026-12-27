@@ -22,6 +22,7 @@ const About = lazyWithReload(() => import("./pages/About").then((m) => ({ defaul
 const Services = lazyWithReload(() => import("./pages/Services").then((m) => ({ default: m.Services })));
 const Solutions = lazyWithReload(() => import("./pages/Solutions").then((m) => ({ default: m.Solutions })));
 const Projects = lazyWithReload(() => import("./pages/Projects").then((m) => ({ default: m.Projects })));
+const Reels = lazyWithReload(() => import("./pages/Reels").then((m) => ({ default: m.Reels })));
 const ProjectCaseStudy = lazyWithReload(() =>
   import("./pages/ProjectCaseStudy").then((m) => ({ default: m.ProjectCaseStudy })),
 );
@@ -45,6 +46,7 @@ const ROUTE_PAGES: ReadonlyArray<readonly [string, { preload: () => Promise<void
   ["/services", Services],
   ["/solutions", Solutions],
   ["/projects", Projects],
+  ["/reels", Reels],
   ["/services/:slug", ServiceDetail],
   ...MARKETS.map((m) => [marketPath(m.slug), MarketDetail] as const),
   ["/projects/:slug", ProjectCaseStudy],
@@ -143,6 +145,14 @@ export default function App({ initialLang }: { initialLang?: Lang } = {}) {
               element={
                 <Suspense fallback={<PageFallback />}>
                   <Projects />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/reels"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <Reels />
                 </Suspense>
               }
             />

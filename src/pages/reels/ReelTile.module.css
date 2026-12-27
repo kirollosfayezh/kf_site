@@ -1,0 +1,144 @@
+/* One reel as a tile: a still picture, never the video. Used by the grid on
+   /reels and by the strip on the home page. */
+
+.tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  color: #fff;
+  font: inherit;
+  text-align: start;
+  /* Its own layer, so the hover zoom below never repaints the neighbours. */
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 640px) { .tile { border-radius: 14px; } }
+.tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0, 0, 0, .28), transparent 26%, transparent 58%, rgba(0, 0, 0, .78));
+}
+
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(10, 10, 13, .55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: scale(.8);
+  transition: opacity .25s ease, transform .35s cubic-bezier(.22, 1, .36, 1);
+}
+.play svg { margin-inline-start: 2px; }
+
+.badge {
+  position: absolute;
+  top: 7px;
+  inset-inline-start: 7px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgba(10, 10, 13, .6);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: .06em;
+}
+
+.foot {
+  position: absolute;
+  inset-inline: 8px;
+  bottom: 9px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* Three across on a phone leaves no room to read a title: the picture and
+   the length carry the tile, and the title is the button's spoken name. */
+.name { display: none; }
+.dur {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
+}
+@media (min-width: 640px) {
+  .foot { inset-inline: 12px; bottom: 13px; }
+  .name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .7);
+  }
+  .badge { top: 10px; inset-inline-start: 10px; font-size: 11px; }
+}
+
+/* The live line: drawn across the foot of the tile under the pointer, the
+   same line that shows a reel's progress once it plays. */
+.live {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #F80F85, #FC6C3B 60%, #FFCE4E);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+:global(html[dir="rtl"]) .live { transform-origin: right center; background: linear-gradient(270deg, #F80F85, #FC6C3B 60%, #FFCE4E); }
+
+@media (hover: hover) {
+  .tile:hover .thumb { transform: scale(1.05); }
+  .tile:hover .play { opacity: 1; transform: none; }
+  .tile:hover .live { transform: scaleX(1); }
+}
+.tile:focus-visible .play { opacity: 1; transform: none; }
+.tile:focus-visible .live { transform: scaleX(1); }
+.tile:active .thumb { transform: scale(1.03); }
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb, .play, .live { transition: none; }
+  .tile:hover .thumb, .tile:active .thumb { transform: none; }
+}
+
+/* Wider cards (the home page strip) have room for the title at any size. */
+.named .name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .7);
+}
+.named .foot { inset-inline: 10px; bottom: 11px; }
+.named { border-radius: 14px; }

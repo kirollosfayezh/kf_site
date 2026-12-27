@@ -108,6 +108,7 @@ export function Footer() {
               <Link to="/services">{t("Services")}</Link>
               <Link to="/solutions">{t("Solutions")}</Link>
               <Link to="/projects">{t("Projects")}</Link>
+              <Link to="/reels">{t("Reels")}</Link>
               <Link to="/blog">{t("Insights")}</Link>
               <Link to="/about">{t("About")}</Link>
               <Link to="/contact">{t("Contact")}</Link>
